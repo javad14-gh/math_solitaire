@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.math.solitaire.presentation.ui.theme.GameThemeManager
 import com.math.solitaire.presentation.ui.theme.ThemePreset
 import com.math.solitaire.presentation.util.GameSettingsManager
+import com.math.solitaire.presentation.ui.theme.PopupTitleOutline
 
 @Composable
 fun ThemeSelectorSection(
@@ -129,7 +130,7 @@ fun ThemeSelectorSection(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = "Selected",
-                                        tint = Color(0xFF190D69),
+                                        tint = PopupTitleOutline,
                                         modifier = Modifier.size(17.dp)
                                     )
                                 }
@@ -141,7 +142,7 @@ fun ThemeSelectorSection(
                         // Theme Name
                         Text(
                             text = if (isPersian) preset.titlePersian else preset.titleTurkish,
-                            color = if (isSelected) com.math.solitaire.presentation.ui.theme.DarkBg else com.math.solitaire.presentation.ui.theme.DarkBg.copy(alpha = 0.7f),
+                            color = if (isSelected) com.math.solitaire.presentation.ui.theme.DarkMain else com.math.solitaire.presentation.ui.theme.DarkMain.copy(alpha = 0.7f),
                             fontSize = 13.sp,
                             fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
                             fontFamily = fontFamily,

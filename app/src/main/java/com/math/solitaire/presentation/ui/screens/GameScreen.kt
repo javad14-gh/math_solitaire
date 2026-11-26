@@ -10,18 +10,10 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,19 +22,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -58,35 +46,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.res.painterResource
 import com.math.solitaire.R
 import com.math.solitaire.presentation.util.LocaleHelper
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.IntOffset
 import com.math.solitaire.data.model.FoundationSlot
 import com.math.solitaire.data.model.LevelData
 import com.math.solitaire.data.model.SolitaireCard
@@ -100,34 +78,44 @@ import com.math.solitaire.presentation.ui.components.BoosterType
 import com.math.solitaire.presentation.ui.components.HintIcon
 import com.math.solitaire.presentation.ui.components.UndoIcon
 import com.math.solitaire.presentation.ui.components.JokerIcon
-import com.math.solitaire.presentation.ui.theme.AccentGold
 import com.math.solitaire.presentation.ui.theme.GameTableBg
-import com.math.solitaire.presentation.ui.theme.BorderGlass
-import com.math.solitaire.presentation.ui.theme.DarkCard
-import com.math.solitaire.presentation.ui.theme.PrimaryNeon
-import com.math.solitaire.presentation.ui.theme.SecondaryNeon
-import com.math.solitaire.presentation.ui.theme.SuccessGreen
-import com.math.solitaire.presentation.ui.theme.TextPrimary
-import com.math.solitaire.presentation.ui.theme.TextSecondary
 import com.math.solitaire.presentation.ui.theme.CardBackBg
 import com.math.solitaire.presentation.ui.theme.StockRecycleBg
 import com.math.solitaire.presentation.ui.theme.StockRecycleBorder
 import com.math.solitaire.presentation.ui.theme.StockRecycleText
 import com.math.solitaire.presentation.ui.theme.LevelTitleText
 import com.math.solitaire.presentation.ui.theme.LevelTitleOutline
-import com.math.solitaire.presentation.ui.theme.CoinBoxBorder
-import com.math.solitaire.presentation.ui.theme.CoinTextColor
-import com.math.solitaire.presentation.ui.theme.CoinTextOutline
 import com.math.solitaire.presentation.ui.theme.MovesCardBg
 import com.math.solitaire.presentation.ui.theme.MovesCardBorder
-import com.math.solitaire.presentation.ui.theme.MovesTitleText
 import com.math.solitaire.presentation.ui.theme.MovesCountText
-import com.math.solitaire.presentation.ui.theme.DarkBg
-import com.math.solitaire.presentation.ui.theme.PopupBg
-import com.math.solitaire.presentation.ui.theme.PopupBorder
-import com.math.solitaire.presentation.ui.theme.PopupHeaderBg
-import com.math.solitaire.presentation.ui.theme.SoundVibrationBoxBg
-import kotlinx.coroutines.launch
+import com.math.solitaire.presentation.ui.theme.MenuBtnOutline
+import com.math.solitaire.presentation.viewmodel.GameViewModel
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import com.math.solitaire.presentation.ui.components.ThemeIntroSheet
+import com.math.solitaire.presentation.util.GameSettingsManager
+import com.math.solitaire.presentation.viewmodel.TutorialType
+import com.math.solitaire.presentation.ui.components.TutorialAction
+import com.math.solitaire.presentation.ui.components.TutorialSpotlightOverlay
+import com.math.solitaire.presentation.ui.components.computeLevel1Hint
+import com.math.solitaire.presentation.ui.theme.PopupTextPrimary
+import com.math.solitaire.presentation.ui.components.CoinCounter
+import com.math.solitaire.presentation.ui.components.TopBarIconButton
+import com.math.solitaire.presentation.ui.components.computeLevel2Hint
+import com.math.solitaire.presentation.ui.components.PopupFrame
+import com.math.solitaire.presentation.ui.components.MenuWideButton
+import com.math.solitaire.presentation.ui.components.MenuIcon
+import com.math.solitaire.presentation.ui.components.MenuRedBrush
+import com.math.solitaire.presentation.ui.components.SettingsDialog
+import com.math.solitaire.presentation.ui.components.ThemeDialog
+import com.math.solitaire.presentation.ui.components.MenuRedBack
+import com.math.solitaire.presentation.ui.theme.DarkMain
+import com.math.solitaire.presentation.ui.theme.PopupTextSecondary
+import com.math.solitaire.presentation.ui.theme.badgeColor
+
 
 private fun findBestFoundationSlot(
     foundationSlots: List<FoundationSlot>,
@@ -177,6 +165,7 @@ private fun findBestTableauColumn(
 @Suppress("UNUSED_PARAMETER")
 @Composable
 fun GameScreen(
+    modifier: Modifier = Modifier,
     levelData: LevelData,
     foundationSlots: List<FoundationSlot>,
     tableauPiles: List<List<SolitaireCard>>,
@@ -204,11 +193,11 @@ fun GameScreen(
     onDrawFromStock: () -> Unit,
     onRestartLevel: () -> Unit,
     onBackToMenu: () -> Unit,
+    onAcceptDefeat: () -> Unit,
     onShowHint: () -> Unit,
     onUndoLastMove: () -> Unit,
     onUseJoker: () -> Unit,
     onBuyExtraMoves: () -> Unit,
-    onAcceptDefeat: () -> Unit,
     onWatchAdForCoins: () -> Unit = {},
     onShowMessage: (String, MessageType) -> Unit = { _, _ -> },
     isUndoUnlocked: Boolean = false,
@@ -220,12 +209,12 @@ fun GameScreen(
     freeUndoCount: Int = if (hasFreeUndo) 1 else 0,
     freeHintCount: Int = if (hasFreeHint) 1 else 0,
     freeJokerCount: Int = if (hasFreeJoker) 1 else 0,
-    activeTutorial: com.math.solitaire.presentation.viewmodel.TutorialType? = null,
-    level1TutorialStep: Int = 0,
+    activeTutorial: TutorialType? = null,
     onDismissTutorial: () -> Unit = {},
     onDismissCategoryCelebration: () -> Unit = {},
     shouldAnimateDeal: Boolean = true,
-    modifier: Modifier = Modifier
+    onWatchAdForMoves: () -> Unit = {},
+    onClaimThemeReward: (Int) -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val isPersian = remember(context) { LocaleHelper.isPersian(context) }
@@ -244,6 +233,7 @@ fun GameScreen(
         prevMoves = movesRemaining
     }
 
+
     val movesScale by animateFloatAsState(
         targetValue = if (triggerFlash) 1.25f else 1f,
         animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
@@ -251,7 +241,7 @@ fun GameScreen(
     )
 
     val movesColor by animateColorAsState(
-        targetValue = if (triggerFlash) Color(0xFFE74C3C) else MovesCountText,
+        targetValue = if (triggerFlash) badgeColor else MovesCountText,
         animationSpec = tween(durationMillis = 200)
     )
     var showExitConfirmDialog by remember { mutableStateOf(false) }
@@ -261,31 +251,28 @@ fun GameScreen(
     }
 
     val coroutineScope = rememberCoroutineScope()
-    val haptic = LocalHapticFeedback.current
 
-    // Bouncy scale animation for Coins HUD bubble
-    val coinScale = remember { Animatable(1f) }
-    LaunchedEffect(coins) {
-        if (coins > 0) { // Animate on coin changes
-            coinScale.animateTo(
-                targetValue = 1.25f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
-            )
-            coinScale.animateTo(1f, animationSpec = tween(durationMillis = 150))
-        }
-    }
 
-    val isReplay = remember(levelData.levelNumber, completedLevels) {
-        completedLevels.contains(levelData.levelNumber)
-    }
+
 
     // List of floating coins text (+2) to animate
-    var floatingCoins by remember { mutableStateOf<List<FloatingCoinText>>(emptyList()) }
     var showHamburgerMenu by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
-    var isSoundEnabled by rememberSaveable { mutableStateOf(com.math.solitaire.presentation.util.GameSettingsManager.isSoundEnabled(context)) }
-    var isHapticEnabled by rememberSaveable { mutableStateOf(com.math.solitaire.presentation.util.GameSettingsManager.isHapticEnabled(context)) }
-    
+    var isSoundEnabled by rememberSaveable {
+        mutableStateOf(
+            GameSettingsManager.isSoundEnabled(
+                context
+            )
+        )
+    }
+    var isHapticEnabled by rememberSaveable {
+        mutableStateOf(
+            GameSettingsManager.isHapticEnabled(
+                context
+            )
+        )
+    }
+
     // Group dragging states
     var draggedCards by remember { mutableStateOf<List<SolitaireCard>>(emptyList()) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
@@ -308,12 +295,19 @@ fun GameScreen(
     val tableauBounds = remember { mutableStateMapOf<Int, Rect>() }
 
     // Detect if user is dragging a waste pile card (need higher z-index overlay!)
-    val isWasteDragging = wastePile.lastOrNull()?.let { top -> draggedCards.any { it.id == top.id } } ?: false
+    val isWasteDragging =
+        wastePile.lastOrNull()?.let { top -> draggedCards.any { it.id == top.id } } ?: false
 
     // Card Dealing Animation state at level start / restart (bypassed if entering in-progress game)
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    var isDealingFinished by remember(levelData.levelNumber, shouldAnimateDeal) { mutableStateOf(!shouldAnimateDeal) }
-    val dealAnimProgress = remember(levelData.levelNumber, shouldAnimateDeal) { Animatable(if (shouldAnimateDeal) 0f else 1f) }
+    var isDealingFinished by remember(
+        levelData.levelNumber,
+        shouldAnimateDeal
+    ) { mutableStateOf(!shouldAnimateDeal) }
+    val dealAnimProgress = remember(
+        levelData.levelNumber,
+        shouldAnimateDeal
+    ) { Animatable(if (shouldAnimateDeal) 0f else 1f) }
 
     LaunchedEffect(levelData.levelNumber, shouldAnimateDeal) {
         if (!shouldAnimateDeal) {
@@ -337,8 +331,52 @@ fun GameScreen(
             val soundCount = minOf(totalCards, 10)
             for (i in 0 until soundCount) {
                 delay(95L)
-                com.math.solitaire.presentation.util.GameSettingsManager.playCardSnapSound(context)
+                GameSettingsManager.playCardSnapSound(
+                    context
+                )
             }
+        }
+    }
+
+    val cardBounds = remember { mutableStateMapOf<String, Rect>() }
+    val isTutorialMode = activeTutorial == TutorialType.LEVEL_1_GUIDE ||
+            activeTutorial == TutorialType.LEVEL_2_GUIDE
+    val tutorialHint =
+        if (isTutorialMode && isDealingFinished && !isLevelWon && !showOutofMovesDialog) {
+            if (activeTutorial == TutorialType.LEVEL_1_GUIDE)
+                computeLevel1Hint(foundationSlots, tableauPiles, wastePile, stockPile)
+            else
+                computeLevel2Hint(foundationSlots, tableauPiles, wastePile, stockPile)
+        } else null
+    val wrongMoveText = if (isPersian) "فقط کارت نشان‌داده‌شده را همان‌جایی که نشان داده شده بگذار 👆"
+    else "Sadece gösterilen kartı gösterilen yere koy 👆"
+
+    val guardedCardDropped: (List<SolitaireCard>, FoundationSlot) -> Boolean = { cards, slot ->
+        if (isTutorialMode && tutorialHint?.action == TutorialAction.DRAG_TO_COLUMN) {
+            onShowMessage(wrongMoveText, MessageType.INFO)
+            false
+        } else onCardDropped(cards, slot)
+    }
+
+    val guardedCardStacked: (List<SolitaireCard>, Int) -> Boolean = { cards, col ->
+        if (isTutorialMode && tutorialHint != null && tutorialHint.columnIdx != col) {
+            onShowMessage(wrongMoveText, MessageType.INFO)
+            false
+        } else onCardStacked(cards, col)
+    }
+
+    // Theme intro: shown once, after the deal animation, from level 6 onward
+    var showThemeIntro by remember { mutableStateOf(false) }
+    LaunchedEffect(isDealingFinished, levelData.levelNumber) {
+        if (isDealingFinished &&
+            activeTutorial == null &&
+            !showOutofMovesDialog &&
+            !isLevelWon &&
+            GameSettingsManager.shouldShowThemeIntro(context, levelData.levelNumber)
+        ) {
+            delay(600L)
+            showThemeIntro = true
+            GameSettingsManager.markThemeIntroShown(context)
         }
     }
 
@@ -353,109 +391,49 @@ fun GameScreen(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            
+
             // 1. TOP HEADER ROW (Menu, Level Title, Coins)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Left: Coins Status Box (With border, no background)
-                Box(
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
                     modifier = Modifier
-                        .scale(coinScale.value)
-                        .clickable { onOpenStore() },
-                    contentAlignment = Alignment.CenterStart
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Box border extending rightward from behind the coin (transparent background)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .padding(start = 18.dp)
-                            .height(28.dp)
-                            .border(
-                                1.5.dp,
-                                CoinBoxBorder,
-                                RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp, topStart = 4.dp, bottomStart = 4.dp)
-                            )
-                            .padding(start = 22.dp, end = 12.dp)
-                    ) {
-                        Text(
-                            text = LocaleHelper.formatNumber(coins, isPersian),
-                            color = CoinTextColor,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = nunitoFont
-                        )
-                    }
+                    // Left: Coins Status Box (With border, no background)
+                    CoinCounter(
+                        coins,
+                        isPersian,
+                        onClick = { onOpenStore() }
+                    )
+                    // Center: Level Title
+                    OutlinedText(
+                        text = LocaleHelper.levelTitle(levelData.levelNumber, isPersian),
+                        textColor = LevelTitleText,
+                        outlineColor = LevelTitleOutline,
+                        outlineWidth = 15f,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Black
+                    )
 
-                    // 3D Coin Icon on the outside, overlapping on the left
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .zIndex(2f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        com.math.solitaire.presentation.ui.components.CoinIcon(size = 38.dp)
-                    }
-                }
-
-                // Center: Level Title
-                OutlinedText(
-                    text = LocaleHelper.levelTitle(levelData.levelNumber, isPersian),
-                    textColor = LevelTitleText,
-                    outlineColor = LevelTitleOutline,
-                    outlineWidth = 10f,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Black
-                )
-
-                // Right: Settings Icon - 3D Button like Sound & Vibration
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .shadow(6.dp, RoundedCornerShape(13.dp))
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(Color(0xFF6B5196))
-                        .padding(bottom = 3.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFFD4C7EE),
-                                    Color(0xFFBAA6DD),
-                                    Color(0xFFA58ED0)
-                                )
-                            )
-                        )
-                        .clickable {
-                            showHamburgerMenu = true
-                            com.math.solitaire.presentation.util.GameSettingsManager.playButtonClickSound(context)
-                        }
-                        .padding(2.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(id = com.math.solitaire.R.drawable.setting),
+                    // Right: Settings Icon - 3D Button like Sound & Vibration
+                    TopBarIconButton(
+                        iconRes = R.drawable.setting,
                         contentDescription = "Settings",
-                        modifier = Modifier.size(26.dp)
+                        onClick = {
+                            showHamburgerMenu = true
+                            GameSettingsManager.playButtonClickSound(
+                                context
+                            )
+                        }
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // LEVEL 1 INTERACTIVE TUTORIAL BANNER
-            if (activeTutorial == com.math.solitaire.presentation.viewmodel.TutorialType.LEVEL_1_GUIDE) {
-                com.math.solitaire.presentation.ui.components.Level1InteractiveBanner(
-                    step = level1TutorialStep,
-                    isPersian = isPersian,
-                    fontFamily = nunitoFont,
-                    onSkip = onDismissTutorial
-                )
-            }
+
 
             // 2. HUD & PILES ROW (Moves, Progress Bar, and Stock/Waste piles)
             Row(
@@ -467,6 +445,8 @@ fun GameScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val remainingInDeck = stockPile.size +
+                        wastePile.count { it.categoryId != "joker_wildcard" }
                 // Left Column: Moves Card
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MovesCardBg),
@@ -485,7 +465,7 @@ fun GameScreen(
                     ) {
                         Text(
                             text = LocaleHelper.remainingMovesTitle(isPersian),
-                            color = MovesTitleText,
+                            color = Color.White,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = nunitoFont,
@@ -514,9 +494,8 @@ fun GameScreen(
                     if (topWaste != null) {
                         key(topWaste.id) {
                             val isDragged = draggedCards.any { it.id == topWaste.id }
-                            val isWasteTutorialHinted = (levelData.levelNumber == 1 && level1TutorialStep == 0 && topWaste.isCategory) ||
-                                    (levelData.levelNumber == 1 && level1TutorialStep == 1 && !topWaste.isCategory && foundationSlots.any { it.activeCategory != null && it.activeCategory.id == topWaste.categoryId })
-                            val isWasteHinted = hintedCardId == topWaste.id || isWasteTutorialHinted
+
+                            val isWasteHinted = hintedCardId == topWaste.id
                             WordCard(
                                 card = topWaste,
                                 isSelected = selectedCardId == topWaste.id || isDragged,
@@ -525,14 +504,17 @@ fun GameScreen(
                                 isHinted = isWasteHinted,
                                 isDragged = isDragged,
                                 dragOffsetProvider = { dragOffset },
-                                isInteractionEnabled = !isLevelWon && isDealingFinished && movesRemaining > 0 && !showOutofMovesDialog && !isAnimatingReturn && (draggedCards.isEmpty() || isDragged),
+                                isInteractionEnabled = !isLevelWon && isDealingFinished && (!isTutorialMode || tutorialHint?.cardId == topWaste.id) && movesRemaining > 0 && !showOutofMovesDialog && !isAnimatingReturn && (draggedCards.isEmpty() || isDragged) && !showThemeIntro,
                                 onTap = {},
                                 onDragStart = {
                                     draggedCards = listOf(topWaste)
                                     dragOffset = Offset.Zero
                                 },
                                 onDrag = { dragAmount ->
-                                    dragOffset = Offset(dragOffset.x + dragAmount.x, dragOffset.y + dragAmount.y)
+                                    dragOffset = Offset(
+                                        dragOffset.x + dragAmount.x,
+                                        dragOffset.y + dragAmount.y
+                                    )
                                 },
                                 onDragEnd = { dropCenter ->
                                     val finalGroup = draggedCards
@@ -540,44 +522,44 @@ fun GameScreen(
                                         val testPoints = if (finalGroup.size > 1) {
                                             listOf(
                                                 dropCenter,
-                                                Offset(dropCenter.x, dropCenter.y - ((finalGroup.size - 1) * 35f))
+                                                Offset(
+                                                    dropCenter.x,
+                                                    dropCenter.y - ((finalGroup.size - 1) * 35f)
+                                                )
                                             )
                                         } else {
                                             listOf(dropCenter)
                                         }
-                                        val matchedSlot = findBestFoundationSlot(foundationSlots, dropZoneBounds, testPoints)
+                                        val matchedSlot = findBestFoundationSlot(
+                                            foundationSlots,
+                                            dropZoneBounds,
+                                            testPoints
+                                        )
                                         if (matchedSlot != null) {
-                                            val success = onCardDropped(finalGroup, matchedSlot)
+                                            val success = guardedCardDropped(finalGroup, matchedSlot)
                                             if (success) {
                                                 draggedCards = emptyList()
                                                 if (isHapticEnabled) {
-                                                    com.math.solitaire.presentation.util.GameSettingsManager.vibrateCardSnap(context)
+                                                   GameSettingsManager.vibrateCardSnap(
+                                                        context
+                                                    )
                                                 }
                                                 if (isSoundEnabled) {
-                                                    com.math.solitaire.presentation.util.GameSettingsManager.playCardSnapSound(context)
-                                                }
-                                                if (!isReplay) {
-                                                    val bounds = dropZoneBounds[matchedSlot.id.toString()]
-                                                    if (bounds != null) {
-                                                        val wordCount = finalGroup.count { !it.isCategory }
-                                                        val earnedAmount = wordCount * 2
-                                                        if (earnedAmount > 0) {
-                                                            if (isSoundEnabled) {
-                                                                com.math.solitaire.presentation.util.GameSettingsManager.playCoinSound(context)
-                                                            }
-                                                            floatingCoins = floatingCoins + FloatingCoinText(
-                                                                id = System.currentTimeMillis() + matchedSlot.id,
-                                                                text = "+$earnedAmount",
-                                                                startOffset = Offset(bounds.left + (bounds.width / 2) - 40f, bounds.top - 20f)
-                                                            )
-                                                        }
-                                                    }
+                                                    GameSettingsManager.playCardSnapSound(
+                                                        context
+                                                    )
                                                 }
                                             } else {
                                                 coroutineScope.launch {
                                                     isAnimatingReturn = true
-                                                    val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                                    anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                                    val anim = Animatable(
+                                                        dragOffset,
+                                                        Offset.VectorConverter
+                                                    )
+                                                    anim.animateTo(
+                                                        Offset.Zero,
+                                                        spring(stiffness = Spring.StiffnessMedium)
+                                                    ) {
                                                         dragOffset = this.value
                                                     }
                                                     draggedCards = emptyList()
@@ -586,22 +568,34 @@ fun GameScreen(
                                                 }
                                             }
                                         } else {
-                                            val matchedColIdx = findBestTableauColumn(tableauBounds, testPoints)
+                                            val matchedColIdx =
+                                                findBestTableauColumn(tableauBounds, testPoints)
                                             if (matchedColIdx != -1) {
-                                                val success = onCardStacked(finalGroup, matchedColIdx)
+                                                val success =
+                                                    guardedCardStacked(finalGroup, matchedColIdx)
                                                 if (success) {
                                                     draggedCards = emptyList()
                                                     if (isHapticEnabled) {
-                                                        com.math.solitaire.presentation.util.GameSettingsManager.vibrateCardSnap(context)
+                                                        GameSettingsManager.vibrateCardSnap(
+                                                            context
+                                                        )
                                                     }
                                                     if (isSoundEnabled) {
-                                                        com.math.solitaire.presentation.util.GameSettingsManager.playCardSnapSound(context)
+                                                        GameSettingsManager.playCardSnapSound(
+                                                            context
+                                                        )
                                                     }
                                                 } else {
                                                     coroutineScope.launch {
                                                         isAnimatingReturn = true
-                                                        val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                                        anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                                        val anim = Animatable(
+                                                            dragOffset,
+                                                            Offset.VectorConverter
+                                                        )
+                                                        anim.animateTo(
+                                                            Offset.Zero,
+                                                            spring(stiffness = Spring.StiffnessMedium)
+                                                        ) {
                                                             dragOffset = this.value
                                                         }
                                                         draggedCards = emptyList()
@@ -612,8 +606,14 @@ fun GameScreen(
                                             } else {
                                                 coroutineScope.launch {
                                                     isAnimatingReturn = true
-                                                    val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                                    anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                                    val anim = Animatable(
+                                                        dragOffset,
+                                                        Offset.VectorConverter
+                                                    )
+                                                    anim.animateTo(
+                                                        Offset.Zero,
+                                                        spring(stiffness = Spring.StiffnessMedium)
+                                                    ) {
                                                         dragOffset = this.value
                                                     }
                                                     draggedCards = emptyList()
@@ -628,7 +628,10 @@ fun GameScreen(
                                     coroutineScope.launch {
                                         isAnimatingReturn = true
                                         val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                        anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                        anim.animateTo(
+                                            Offset.Zero,
+                                            spring(stiffness = Spring.StiffnessMedium)
+                                        ) {
                                             dragOffset = this.value
                                         }
                                         draggedCards = emptyList()
@@ -637,8 +640,17 @@ fun GameScreen(
                                 },
                                 modifier = Modifier
                                     .zIndex(if (isDragged) 100f else 0f)
+                                    .onGloballyPositioned { c ->
+                                        val b = c.boundsInRoot()
+                                        if (cardBounds[topWaste.id] != b) cardBounds[topWaste.id] =
+                                            b
+                                    }
                                     .then(
-                                        if (isWasteHinted) Modifier.border(2.5.dp, Color(0xFFF1C40F), RoundedCornerShape(12.dp))
+                                        if (isWasteHinted) Modifier.border(
+                                            2.5.dp,
+                                            Color(0xFFF1C40F),
+                                            RoundedCornerShape(12.dp)
+                                        )
                                         else Modifier
                                     )
                             )
@@ -654,17 +666,25 @@ fun GameScreen(
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = LocaleHelper.emptySlot(isPersian), color = Color.White.copy(alpha = 0.2f), fontSize = 10.sp)
+                            Text(
+                                text = LocaleHelper.emptySlot(isPersian),
+                                color = Color.White.copy(alpha = 0.2f),
+                                fontSize = 10.sp
+                            )
                         }
                     }
 
                     // Stock card slot
-                    val isStockHinted = hintedCardId == "stock_pile" || (levelData.levelNumber == 1 && level1TutorialStep == 2)
+                    val isStockHinted = hintedCardId == "stock_pile"
                     if (stockPile.isNotEmpty()) {
                         Box(
                             modifier = Modifier
                                 .size(width = 85.dp, height = 110.dp)
-                                .clickable(enabled = !isLevelWon && isDealingFinished && movesRemaining > 0 && !showOutofMovesDialog) { onDrawFromStock() },
+                                .clickable(enabled = !isLevelWon && isDealingFinished && movesRemaining > 0 && !showOutofMovesDialog && !showThemeIntro && ((!isTutorialMode || tutorialHint == null || tutorialHint.action == TutorialAction.TAP_STOCK))) { onDrawFromStock() }
+                                .onGloballyPositioned { c ->
+                                    val b = c.boundsInRoot()
+                                    if (cardBounds["stock_pile"] != b) cardBounds["stock_pile"] = b
+                                },
                             contentAlignment = Alignment.TopStart
                         ) {
                             // Layer 2 (Bottom layer for thick deck appearance if 3 or more cards)
@@ -676,7 +696,11 @@ fun GameScreen(
                                         .shadow(elevation = 3.dp, shape = RoundedCornerShape(8.dp))
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(CardBackBg.copy(alpha = 0.75f))
-                                        .border(1.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                        .border(
+                                            1.dp,
+                                            Color.White.copy(alpha = 0.5f),
+                                            RoundedCornerShape(8.dp)
+                                        )
                                 )
                             }
                             // Layer 1 (Middle layer if 2 or more cards)
@@ -688,7 +712,11 @@ fun GameScreen(
                                         .shadow(elevation = 2.dp, shape = RoundedCornerShape(8.dp))
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(CardBackBg)
-                                        .border(1.2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
+                                        .border(
+                                            1.2.dp,
+                                            Color.White.copy(alpha = 0.7f),
+                                            RoundedCornerShape(8.dp)
+                                        )
                                 )
                             }
                             // Top Layer (WordCard)
@@ -696,7 +724,11 @@ fun GameScreen(
                                 modifier = Modifier
                                     .size(width = 85.dp, height = 110.dp)
                                     .then(
-                                        if (isStockHinted) Modifier.border(2.5.dp, Color(0xFFF1C40F), RoundedCornerShape(8.dp))
+                                        if (isStockHinted) Modifier.border(
+                                            2.5.dp,
+                                            Color(0xFFF1C40F),
+                                            RoundedCornerShape(8.dp)
+                                        )
                                         else Modifier
                                     )
                             ) {
@@ -721,6 +753,19 @@ fun GameScreen(
                                     onDragCancel = {}
                                 )
                             }
+                            // Remaining count (plain number, no circle)
+
+                            OutlinedText(
+                                text = LocaleHelper.formatNumber(remainingInDeck, isPersian),
+                                textColor = Color.White,
+                                outlineColor = MenuBtnOutline,
+                                outlineWidth = 8f,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Black,
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(end = 6.dp, bottom = 4.dp)
+                            )
                         }
                     } else {
                         Box(
@@ -733,17 +778,30 @@ fun GameScreen(
                                     color = if (isStockHinted) Color(0xFFF1C40F) else StockRecycleBorder,
                                     shape = RoundedCornerShape(8.dp)
                                 )
-                                .clickable(enabled = !isLevelWon && isDealingFinished && movesRemaining > 0 && !showOutofMovesDialog) { onDrawFromStock() },
+                                .clickable(enabled = !isLevelWon && isDealingFinished && movesRemaining > 0 && !showOutofMovesDialog && !showThemeIntro && (!isTutorialMode || tutorialHint?.action == TutorialAction.TAP_STOCK)) { onDrawFromStock() }
+                                .onGloballyPositioned { c ->
+                                    val b = c.boundsInRoot()
+                                    if (cardBounds["stock_pile"] != b) cardBounds["stock_pile"] = b
+                                },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = if (isPersian) "♻️\nبر زدن" else "♻️\nYenile",
-                                color = StockRecycleText,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = nunitoFont,
-                                textAlign = TextAlign.Center
-                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = if (isPersian) "♻️\nبر زدن" else "♻️\nYenile",
+                                    color = StockRecycleText,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = nunitoFont,
+                                    textAlign = TextAlign.Center
+                                )
+                                Text(
+                                    text = LocaleHelper.formatNumber(remainingInDeck, isPersian),
+                                    color = StockRecycleText,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = nunitoFont
+                                )
+                            }
                         }
                     }
                 }
@@ -762,16 +820,21 @@ fun GameScreen(
             ) {
                 for (colIdx in 0..3) {
                     val colList = tableauPiles[colIdx]
-                    val isColDragging = draggedCards.isNotEmpty() && colList.any { c -> draggedCards.any { it.id == c.id } }
+                    val isColDragging =
+                        draggedCards.isNotEmpty() && colList.any { c -> draggedCards.any { it.id == c.id } }
                     val isColHinted = hintedTargetId == "col_$colIdx"
-                    
+
                     Column(
                         modifier = Modifier
                             .width(85.dp)
                             .fillMaxHeight()
                             .zIndex(if (isColDragging) 10f else 1f)
                             .then(
-                                if (isColHinted) Modifier.border(2.dp, Color(0xFFF1C40F).copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                if (isColHinted) Modifier.border(
+                                    2.dp,
+                                    Color(0xFFF1C40F).copy(alpha = 0.5f),
+                                    RoundedCornerShape(12.dp)
+                                )
                                 else Modifier
                             ),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -783,9 +846,7 @@ fun GameScreen(
                             levelData.targetWords.count { it.categoryId == slot.activeCategory.id }
                         } else 0
 
-                        val isSlotTutorialHinted = (levelData.levelNumber == 1 && level1TutorialStep == 0 && slot.activeCategory == null && colIdx == 0) ||
-                                (levelData.levelNumber == 1 && level1TutorialStep == 1 && slot.activeCategory != null && slot.matchedWords.size < totalWordsForSlot)
-                        val isSlotHinted = hintedTargetId == "slot_${slot.id}" || isSlotTutorialHinted
+                        val isSlotHinted = hintedTargetId == "slot_${slot.id}"
 
                         CategoryDropZone(
                             slot = slot,
@@ -794,15 +855,17 @@ fun GameScreen(
                             onTap = {
                                 if (!isDealingFinished) return@CategoryDropZone
                                 selectedCardId?.let { cardId ->
-                                    val cardFromWaste = wastePile.lastOrNull()?.takeIf { it.id == cardId }
-                                    
+                                    val cardFromWaste =
+                                        wastePile.lastOrNull()?.takeIf { it.id == cardId }
+
                                     var cardFromTableau: SolitaireCard? = null
                                     var sourceColIdx = -1
                                     var sourceRowIdx = -1
 
                                     for (cI in 0..3) {
                                         val cList = tableauPiles[cI]
-                                        val idx = cList.indexOfFirst { it.id == cardId && it.isFaceUp }
+                                        val idx =
+                                            cList.indexOfFirst { it.id == cardId && it.isFaceUp }
                                         if (idx != -1) {
                                             cardFromTableau = cList[idx]
                                             sourceColIdx = cI
@@ -813,7 +876,7 @@ fun GameScreen(
 
                                     val targetCard = cardFromTableau
                                     if (cardFromWaste != null) {
-                                        onCardDropped(listOf(cardFromWaste), slot)
+                                        guardedCardDropped(listOf(cardFromWaste), slot)
                                     } else if (targetCard != null && sourceColIdx != -1) {
                                         val sourceList = tableauPiles[sourceColIdx]
                                         val targetCatId = targetCard.categoryId
@@ -832,7 +895,7 @@ fun GameScreen(
                                             }
                                         }
                                         val group = sourceList.subList(startIdx, sourceList.size)
-                                        onCardDropped(group, slot)
+                                        guardedCardDropped(group, slot)
                                     }
                                 }
                             },
@@ -883,14 +946,16 @@ fun GameScreen(
                                         )
                                         .clickable(enabled = isDealingFinished) {
                                             selectedCardId?.let { cardId ->
-                                                val cardFromWaste = wastePile.lastOrNull()?.takeIf { it.id == cardId }
+                                                val cardFromWaste = wastePile.lastOrNull()
+                                                    ?.takeIf { it.id == cardId }
                                                 var cardFromTableau: SolitaireCard? = null
                                                 var sourceColIdx = -1
                                                 var sourceRowIdx = -1
 
                                                 for (cI in 0..3) {
                                                     val cList = tableauPiles[cI]
-                                                    val idx = cList.indexOfFirst { it.id == cardId && it.isFaceUp }
+                                                    val idx =
+                                                        cList.indexOfFirst { it.id == cardId && it.isFaceUp }
                                                     if (idx != -1) {
                                                         cardFromTableau = cList[idx]
                                                         sourceColIdx = cI
@@ -901,7 +966,10 @@ fun GameScreen(
 
                                                 val targetCard = cardFromTableau
                                                 if (cardFromWaste != null) {
-                                                    onCardStacked(listOf(cardFromWaste), colIdx)
+                                                    guardedCardStacked(
+                                                        listOf(cardFromWaste),
+                                                        colIdx
+                                                    )
                                                 } else if (targetCard != null && sourceColIdx != -1) {
                                                     val sourceList = tableauPiles[sourceColIdx]
                                                     val targetCatId = targetCard.categoryId
@@ -919,8 +987,11 @@ fun GameScreen(
                                                             break
                                                         }
                                                     }
-                                                    val group = sourceList.subList(startIdx, sourceList.size)
-                                                    onCardStacked(group, colIdx)
+                                                    val group = sourceList.subList(
+                                                        startIdx,
+                                                        sourceList.size
+                                                    )
+                                                    guardedCardStacked(group, colIdx)
                                                 }
                                             }
                                         }
@@ -931,31 +1002,49 @@ fun GameScreen(
                                 key(card.id) {
                                     val dealIndex = rowIdx * 4 + colIdx
                                     val totalTableauCards = remember(tableauPiles) {
-                                        tableauPiles.mapIndexed { cIdx, list -> list.indices.map { rIdx -> rIdx * 4 + cIdx } }.flatten().maxOrNull() ?: 1
+                                        tableauPiles.mapIndexed { cIdx, list -> list.indices.map { rIdx -> rIdx * 4 + cIdx } }
+                                            .flatten().maxOrNull() ?: 1
                                     }
-                                    val cardStart = if (totalTableauCards > 0) (dealIndex.toFloat() / (totalTableauCards + 2.5f)) * 0.56f else 0f
+                                    val cardStart =
+                                        if (totalTableauCards > 0) (dealIndex.toFloat() / (totalTableauCards + 2.5f)) * 0.56f else 0f
                                     val cardDuration = 0.44f
-                                    val cardProgress = if (isDealingFinished) 1f else ((dealAnimProgress.value - cardStart) / cardDuration).coerceIn(0f, 1f)
+                                    val cardProgress =
+                                        if (isDealingFinished) 1f else ((dealAnimProgress.value - cardStart) / cardDuration).coerceIn(
+                                            0f,
+                                            1f
+                                        )
                                     val eased = FastOutSlowInEasing.transform(cardProgress)
 
-                                    val currentAlpha = if (isDealingFinished) 1f else if (cardProgress <= 0f) 0f else minOf(1f, cardProgress * 3.5f)
+                                    val currentAlpha =
+                                        if (isDealingFinished) 1f else if (cardProgress <= 0f) 0f else minOf(
+                                            1f,
+                                            cardProgress * 3.5f
+                                        )
                                     val dirMultiplier = if (isRtl) -1f else 1f
                                     val startOffsetX = dirMultiplier * ((3 - colIdx) * 88f + 16f)
                                     val startOffsetY = -(210f + rowIdx * 25f)
-                                    val arcLiftY = if (isDealingFinished) 0.dp else (kotlin.math.sin(cardProgress * Math.PI).toFloat() * -24f).dp
-                                    val currentDealX = if (isDealingFinished) 0.dp else (startOffsetX * (1f - eased)).dp
-                                    val currentDealY = if (isDealingFinished) (rowIdx * 25).dp else (((rowIdx * 25f) + startOffsetY * (1f - eased)).dp + arcLiftY)
-                                    val startRotation = dirMultiplier * (if (colIdx < 2) (-14f + colIdx * 4f) else (6f + (colIdx - 2) * 5f))
-                                    val currentRotation = if (isDealingFinished) 0f else (startRotation * (1f - eased))
-                                    val currentScale = if (isDealingFinished) 1f else (0.80f + (0.20f * eased))
+                                    val arcLiftY =
+                                        if (isDealingFinished) 0.dp else (kotlin.math.sin(
+                                            cardProgress * Math.PI
+                                        ).toFloat() * -24f).dp
+                                    val currentDealX =
+                                        if (isDealingFinished) 0.dp else (startOffsetX * (1f - eased)).dp
+                                    val currentDealY =
+                                        if (isDealingFinished) (rowIdx * 25).dp else (((rowIdx * 25f) + startOffsetY * (1f - eased)).dp + arcLiftY)
+                                    val startRotation =
+                                        dirMultiplier * (if (colIdx < 2) (-14f + colIdx * 4f) else (6f + (colIdx - 2) * 5f))
+                                    val currentRotation =
+                                        if (isDealingFinished) 0f else (startRotation * (1f - eased))
+                                    val currentScale =
+                                        if (isDealingFinished) 1f else (0.80f + (0.20f * eased))
 
                                     val isDragged = draggedCards.any { it.id == card.id }
-                                    val dragGroupIdx = if (isDragged) draggedCards.indexOfFirst { it.id == card.id } else -1
-                                    val compressionYOffset = if (dragGroupIdx > 0) (- (dragGroupIdx * 18f * compressionFraction)).dp else 0.dp
-                                    val isCardTutorialHinted = (levelData.levelNumber == 1 && level1TutorialStep == 0 && card.isFaceUp && card.isCategory) ||
-                                            (levelData.levelNumber == 1 && level1TutorialStep == 1 && card.isFaceUp && !card.isCategory && foundationSlots.any { it.activeCategory != null && it.activeCategory.id == card.categoryId })
-                                    val isCardHinted = hintedCardId == card.id || isCardTutorialHinted
-                                    
+                                    val dragGroupIdx =
+                                        if (isDragged) draggedCards.indexOfFirst { it.id == card.id } else -1
+                                    val compressionYOffset =
+                                        if (dragGroupIdx > 0) (-(dragGroupIdx * 18f * compressionFraction)).dp else 0.dp
+                                    val isCardHinted = hintedCardId == card.id
+
                                     WordCard(
                                         card = card,
                                         isSelected = selectedCardId == card.id || isDragged,
@@ -965,7 +1054,7 @@ fun GameScreen(
                                         isDragged = isDragged,
                                         dragZIndex = if (dragGroupIdx >= 0) dragGroupIdx.toFloat() else 0f,
                                         dragOffsetProvider = { dragOffset },
-                                        isInteractionEnabled = !isLevelWon && isDealingFinished && movesRemaining > 0 && !showOutofMovesDialog && !isAnimatingReturn && (draggedCards.isEmpty() || isDragged),
+                                        isInteractionEnabled = !isLevelWon && isDealingFinished && ((!isTutorialMode || tutorialHint == null || tutorialHint.cardId == card.id)) && movesRemaining > 0 && !showOutofMovesDialog && !isAnimatingReturn && (draggedCards.isEmpty() || isDragged) && !showThemeIntro,
                                         onTap = {},
                                         onDragStart = {
                                             val targetCatId = card.categoryId
@@ -991,14 +1080,20 @@ fun GameScreen(
                                             dragOffset = Offset.Zero
                                         },
                                         onDrag = { dragAmount ->
-                                            dragOffset = Offset(dragOffset.x + dragAmount.x, dragOffset.y + dragAmount.y)
+                                            dragOffset = Offset(
+                                                dragOffset.x + dragAmount.x,
+                                                dragOffset.y + dragAmount.y
+                                            )
                                         },
                                         onDragEnd = { dropCenter ->
                                             val finalGroup = draggedCards
                                             if (finalGroup.isNotEmpty()) {
-                                                val touchIndexInGroup = finalGroup.indexOfFirst { it.id == card.id }.coerceAtLeast(0)
+                                                val touchIndexInGroup =
+                                                    finalGroup.indexOfFirst { it.id == card.id }
+                                                        .coerceAtLeast(0)
                                                 val normalStepPx = with(density) { 25.dp.toPx() }
-                                                val compressedStepPx = with(density) { (25.dp - (18.dp * compressionFraction)).toPx() }
+                                                val compressedStepPx =
+                                                    with(density) { (25.dp - (18.dp * compressionFraction)).toPx() }
                                                 val topCardCenter = Offset(
                                                     dropCenter.x,
                                                     dropCenter.y - (touchIndexInGroup * normalStepPx)
@@ -1012,43 +1107,46 @@ fun GameScreen(
                                                     (topCardCenter.y + bottomCardCenter.y) / 2f
                                                 )
                                                 val testPoints = if (finalGroup.size > 1) {
-                                                    listOf(dropCenter, topCardCenter, bottomCardCenter, midCardCenter)
+                                                    listOf(
+                                                        dropCenter,
+                                                        topCardCenter,
+                                                        bottomCardCenter,
+                                                        midCardCenter
+                                                    )
                                                 } else {
                                                     listOf(dropCenter)
                                                 }
-                                                val matchedSlot = findBestFoundationSlot(foundationSlots, dropZoneBounds, testPoints)
+                                                val matchedSlot = findBestFoundationSlot(
+                                                    foundationSlots,
+                                                    dropZoneBounds,
+                                                    testPoints
+                                                )
                                                 if (matchedSlot != null) {
-                                                    val success = onCardDropped(finalGroup, matchedSlot)
+                                                    val success =
+                                                        guardedCardDropped(finalGroup, matchedSlot)
                                                     if (success) {
                                                         draggedCards = emptyList()
                                                         if (isHapticEnabled) {
-                                                            com.math.solitaire.presentation.util.GameSettingsManager.vibrateCardSnap(context)
+                                                           GameSettingsManager.vibrateCardSnap(
+                                                                context
+                                                            )
                                                         }
                                                         if (isSoundEnabled) {
-                                                            com.math.solitaire.presentation.util.GameSettingsManager.playCardSnapSound(context)
-                                                        }
-                                                        if (!isReplay) {
-                                                            val bounds = dropZoneBounds[matchedSlot.id.toString()]
-                                                            if (bounds != null) {
-                                                                val wordCount = finalGroup.count { !it.isCategory }
-                                                                val earnedAmount = wordCount * 2
-                                                                if (earnedAmount > 0) {
-                                                                    if (isSoundEnabled) {
-                                                                        com.math.solitaire.presentation.util.GameSettingsManager.playCoinSound(context)
-                                                                    }
-                                                                    floatingCoins = floatingCoins + FloatingCoinText(
-                                                                        id = System.currentTimeMillis() + matchedSlot.id.hashCode(),
-                                                                        text = "+$earnedAmount",
-                                                                        startOffset = Offset(bounds.left + (bounds.width / 2) - 40f, bounds.top - 20f)
-                                                                    )
-                                                                }
-                                                            }
+                                                            GameSettingsManager.playCardSnapSound(
+                                                                context
+                                                            )
                                                         }
                                                     } else {
                                                         coroutineScope.launch {
                                                             isAnimatingReturn = true
-                                                            val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                                            anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                                            val anim = Animatable(
+                                                                dragOffset,
+                                                                Offset.VectorConverter
+                                                            )
+                                                            anim.animateTo(
+                                                                Offset.Zero,
+                                                                spring(stiffness = Spring.StiffnessMedium)
+                                                            ) {
                                                                 dragOffset = this.value
                                                             }
                                                             draggedCards = emptyList()
@@ -1057,22 +1155,36 @@ fun GameScreen(
                                                         }
                                                     }
                                                 } else {
-                                                    val matchedColIdx = findBestTableauColumn(tableauBounds, testPoints)
+                                                    val matchedColIdx = findBestTableauColumn(
+                                                        tableauBounds,
+                                                        testPoints
+                                                    )
                                                     if (matchedColIdx != -1) {
-                                                        val success = onCardStacked(finalGroup, matchedColIdx)
+                                                        val success =
+                                                            guardedCardStacked(finalGroup, matchedColIdx)
                                                         if (success) {
                                                             draggedCards = emptyList()
                                                             if (isHapticEnabled) {
-                                                                com.math.solitaire.presentation.util.GameSettingsManager.vibrateCardSnap(context)
+                                                                GameSettingsManager.vibrateCardSnap(
+                                                                    context
+                                                                )
                                                             }
                                                             if (isSoundEnabled) {
-                                                                com.math.solitaire.presentation.util.GameSettingsManager.playCardSnapSound(context)
+                                                                GameSettingsManager.playCardSnapSound(
+                                                                    context
+                                                                )
                                                             }
                                                         } else {
                                                             coroutineScope.launch {
                                                                 isAnimatingReturn = true
-                                                                val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                                                anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                                                val anim = Animatable(
+                                                                    dragOffset,
+                                                                    Offset.VectorConverter
+                                                                )
+                                                                anim.animateTo(
+                                                                    Offset.Zero,
+                                                                    spring(stiffness = Spring.StiffnessMedium)
+                                                                ) {
                                                                     dragOffset = this.value
                                                                 }
                                                                 draggedCards = emptyList()
@@ -1083,8 +1195,14 @@ fun GameScreen(
                                                     } else {
                                                         coroutineScope.launch {
                                                             isAnimatingReturn = true
-                                                            val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                                            anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                                            val anim = Animatable(
+                                                                dragOffset,
+                                                                Offset.VectorConverter
+                                                            )
+                                                            anim.animateTo(
+                                                                Offset.Zero,
+                                                                spring(stiffness = Spring.StiffnessMedium)
+                                                            ) {
                                                                 dragOffset = this.value
                                                             }
                                                             draggedCards = emptyList()
@@ -1098,8 +1216,12 @@ fun GameScreen(
                                         onDragCancel = {
                                             coroutineScope.launch {
                                                 isAnimatingReturn = true
-                                                val anim = Animatable(dragOffset, Offset.VectorConverter)
-                                                anim.animateTo(Offset.Zero, spring(stiffness = Spring.StiffnessMedium)) {
+                                                val anim =
+                                                    Animatable(dragOffset, Offset.VectorConverter)
+                                                anim.animateTo(
+                                                    Offset.Zero,
+                                                    spring(stiffness = Spring.StiffnessMedium)
+                                                ) {
                                                     dragOffset = this.value
                                                 }
                                                 draggedCards = emptyList()
@@ -1107,7 +1229,10 @@ fun GameScreen(
                                             }
                                         },
                                         modifier = Modifier
-                                            .offset(x = currentDealX, y = currentDealY + compressionYOffset)
+                                            .offset(
+                                                x = currentDealX,
+                                                y = currentDealY + compressionYOffset
+                                            )
                                             .graphicsLayer {
                                                 rotationZ = currentRotation
                                                 scaleX = currentScale
@@ -1123,15 +1248,27 @@ fun GameScreen(
                                                             left = boxBounds.left,
                                                             top = boxBounds.top,
                                                             right = boxBounds.right,
-                                                            bottom = maxOf(boxBounds.bottom, cardBounds.bottom + 50f)
+                                                            bottom = maxOf(
+                                                                boxBounds.bottom,
+                                                                cardBounds.bottom + 50f
+                                                            )
                                                         )
                                                     } else {
                                                         cardBounds
                                                     }
                                                 }
                                             }
+                                            .onGloballyPositioned { c ->
+                                                val b = c.boundsInRoot()
+                                                if (cardBounds[card.id] != b) cardBounds[card.id] =
+                                                    b
+                                            }
                                             .then(
-                                                if (isCardHinted) Modifier.border(2.5.dp, Color(0xFFF1C40F), RoundedCornerShape(12.dp))
+                                                if (isCardHinted) Modifier.border(
+                                                    2.5.dp,
+                                                    Color(0xFFF1C40F),
+                                                    RoundedCornerShape(12.dp)
+                                                )
                                                 else Modifier
                                             )
                                     )
@@ -1148,10 +1285,14 @@ fun GameScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        28.dp,
+                        Alignment.CenterHorizontally
+                    ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // 1. HINT BUTTON (Electric Cyan)
+
                     Booster3DButton(
                         type = BoosterType.HINT,
                         isUnlocked = isHintUnlocked,
@@ -1181,7 +1322,7 @@ fun GameScreen(
                     Booster3DButton(
                         type = BoosterType.UNDO,
                         isUnlocked = isUndoUnlocked,
-                        lockText = if (isPersian) "🔒 مرحله ۲" else "🔒 2. Lvl",
+                        lockText = if (isPersian) "🔒 مرحله ۴" else "🔒 4. Lvl",
                         hasFree = hasFreeUndo,
                         freeCount = freeUndoCount,
                         coinCost = 50,
@@ -1191,7 +1332,7 @@ fun GameScreen(
                         onClick = {
                             if (!isUndoUnlocked) {
                                 onShowMessage(
-                                    if (isPersian) "قابلیت بازگشت در مرحله ۲ باز می‌شود! 🔒" else "Geri Al özelliği 2. seviyede açılır! 🔒",
+                                    if (isPersian) "قابلیت بازگشت در مرحله ۴ باز می‌شود! 🔒" else "Geri Al özelliği 4. seviyede açılır! 🔒",
                                     MessageType.WARNING
                                 )
                             } else {
@@ -1231,1022 +1372,203 @@ fun GameScreen(
                 }
             }
         }
-
-        // 4. OUT OF MOVES DIALOG OVERLAY (MATCHING GAME DESIGN SYSTEM)
+// 4. OUT OF MOVES
         if (showOutofMovesDialog) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.75f))
-                    .zIndex(100f)
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) {},
-                contentAlignment = Alignment.Center
+            val extraMoves = GameViewModel.EXTRA_MOVES_FOR_COINS
+            val cost = GameViewModel.EXTRA_MOVES_COIN_COST
+
+            PopupFrame(
+                title = LocaleHelper.outOfMovesTitle(isPersian),
+                titleSize = 25.sp
             ) {
-                Card(
-                    shape = RoundedCornerShape(26.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                    modifier = Modifier
-                        .fillMaxWidth(0.85f)
-                        .shadow(24.dp, RoundedCornerShape(26.dp))
-                        .border(
-                            width = 2.5.dp,
-                            color = PopupBorder,
-                            shape = RoundedCornerShape(26.dp)
-                        )
-                        .clickable(enabled = false) {}
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .background(PopupBg)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            // Top Header matching background
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(64.dp)
-                                    .background(PopupHeaderBg)
-                                    .padding(horizontal = 16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                OutlinedText(
-                                    text = LocaleHelper.outOfMovesTitle(isPersian),
-                                    textColor = Color(0xFFFFD700),
-                                    outlineColor = Color(0xFF190D69),
-                                    outlineWidth = 12.5f,
-                                    fontSize = 25.sp,
-                                    fontWeight = FontWeight.Black,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
+                Text(
+                    text = LocaleHelper.outOfMovesPrompt(isPersian),
+                    color = DarkMain,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = nunitoFont,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 24.sp
+                )
 
-                            Column(
-                                modifier = Modifier.padding(20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = LocaleHelper.outOfMovesPrompt(isPersian),
-                                    color = DarkBg,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = nunitoFont,
-                                    textAlign = TextAlign.Center,
-                                    lineHeight = 24.sp
-                                )
-
-                                Spacer(modifier = Modifier.height(20.dp))
-
-                                // 1. Buy Extra Moves 3D Gold Button
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.85f)
-                                        .heightIn(min = 62.dp)
-                                        .shadow(8.dp, RoundedCornerShape(16.dp))
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(
-                                            Brush.verticalGradient(
-                                                listOf(Color(0xFFF59E0B), Color(0xFFD97706), Color(0xFFB45309))
-                                            )
-                                        )
-                                        .border(2.dp, DarkBg, RoundedCornerShape(16.dp))
-                                        .clickable { onBuyExtraMoves() }
-                                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        com.math.solitaire.presentation.ui.components.CoinIcon(size = 30.dp)
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = if (isPersian) "+۵ حرکت (${LocaleHelper.formatNumber(75, true)} 🪙)" else "+5 Hamle (75 🪙)",
-                                            color = Color.White,
-                                            fontSize = 19.sp,
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = nunitoFont
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                // 2. Give up Button (3D Store structure, RED Exit/GiveUp Button)
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.85f)
-                                        .heightIn(min = 54.dp)
-                                        .shadow(10.dp, RoundedCornerShape(20.dp))
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(Color(0xFF7F1D1D))
-                                        .padding(bottom = 4.dp)
-                                        .clip(RoundedCornerShape(17.dp))
-                                        .background(
-                                            Brush.verticalGradient(
-                                                colors = listOf(
-                                                    Color(0xFFF87171),
-                                                    Color(0xFFDC2626),
-                                                    Color(0xFFB91C1C)
-                                                )
-                                            )
-                                        )
-                                        .clickable { onAcceptDefeat() }
-                                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = LocaleHelper.giveUp(isPersian),
-                                        color = Color.White,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Black,
-                                        fontFamily = nunitoFont
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                Spacer(modifier = Modifier.height(20.dp))
+                MenuWideButton(
+                  text =   if (isPersian)
+                      "${LocaleHelper.formatNumber(cost, true)} سکه"
+                  else "$cost Altın (+$extraMoves Hamle)",
+                    isPersian = isPersian,
+                    onClick = onBuyExtraMoves,
+                    icon = {MenuIcon(R.drawable.coin,"coin")}
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                MenuWideButton(
+                    text = if (isPersian)
+                        "ویدیو"
+                    else "Video İzle",
+                    isPersian = isPersian,
+                    onClick = onWatchAdForMoves,
+                    icon = {MenuIcon(R.drawable.tv,"tv")}
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                MenuWideButton(
+                    text = LocaleHelper.giveUp(isPersian),
+                    isPersian = isPersian,
+                    onClick = onAcceptDefeat,
+                    back = MenuRedBack,
+                    face = MenuRedBrush,
+                    outline = MenuRedBack,
+                    icon = { MenuIcon(R.drawable.exit, "Main Menu") }
+                )
             }
         }
 
-
-        // 5. EXIT CONFIRMATION DIALOG OVERLAY (MATCHING GAME DESIGN SYSTEM)
+// 5. EXIT CONFIRMATION
         if (showExitConfirmDialog) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.75f))
-                    .zIndex(250f)
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) { showExitConfirmDialog = false },
-                contentAlignment = Alignment.Center
+            PopupFrame(
+                title = LocaleHelper.exitDialogTitle(isPersian),
+                onDismiss = { showExitConfirmDialog = false },
+                titleSize = 30.sp
             ) {
-                // Outer Dark 3D Frame
-                Box(
-                    modifier = Modifier
-                        .width(330.dp)
-                        .shadow(24.dp, RoundedCornerShape(32.dp))
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(Color(0xFF26005A))
-                        .padding(bottom = 7.dp)
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFF8B35FA),
-                                    Color(0xFF6414CE),
-                                    DarkBg,
-                                    Color(0xFF380084)
-                                )
-                            )
-                        )
-                        .clickable(enabled = false) {}
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        // Outer Header Bar (Title + Close Button)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(72.dp)
-                                .padding(horizontal = 16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            OutlinedText(
-                                text = LocaleHelper.exitDialogTitle(isPersian),
-                                textColor = Color.White,
-                                outlineColor = Color(0xFF190D69),
-                                outlineWidth = 12.5f,
-                                fontSize = 30.sp,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
-                            )
+                Text(
+                    text = LocaleHelper.exitDialogPrompt(isPersian),
+                    color = DarkMain,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = nunitoFont,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = LocaleHelper.exitDialogDesc(isPersian),
+                    color = DarkMain,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = nunitoFont,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-                            // Top Right Circular Close Button (cancel.png)
-                            androidx.compose.foundation.Image(
-                                painter = painterResource(id = R.drawable.cancel),
-                                contentDescription = "Close",
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .size(40.dp)
-                                    .clickable { showExitConfirmDialog = false }
-                            )
-                        }
-
-                        // Inner Light 3D Tray (کادر داخلی روشن کمی کوچک‌تر دکمه‌ها)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 10.dp, end = 10.dp, bottom = 12.dp)
-                                .shadow(10.dp, RoundedCornerShape(22.dp))
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(Color(0xFF8F76BE))
-                                .padding(bottom = 5.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color(0xFFEADBFC),
-                                            PopupBg,
-                                            Color(0xFFC7B6E4)
-                                        )
-                                    )
-                                )
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 16.dp, horizontal = 6.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                // Question Prompt & Subtitle
-                                Text(
-                                    text = LocaleHelper.exitDialogPrompt(isPersian),
-                                    color = DarkBg,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = nunitoFont,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 16.dp)
-                                )
-
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                Text(
-                                    text = LocaleHelper.exitDialogDesc(isPersian),
-                                    color = DarkBg.copy(alpha = 0.75f),
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    fontFamily = nunitoFont,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 16.dp)
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                // Action Buttons Column: Stay & Leave (Uniform 72% Row structure, 84dp height, RTL-aware)
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    // 1. Primary Action: Stay / Continue Playing (3D Store structure, BAA6DD)
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(0.72f)
-                                            .heightIn(min = 84.dp)
-                                            .shadow(10.dp, RoundedCornerShape(20.dp))
-                                            .clip(RoundedCornerShape(20.dp))
-                                            .background(Color(0xFF6B5196))
-                                            .padding(bottom = 4.dp)
-                                            .clip(RoundedCornerShape(17.dp))
-                                            .background(
-                                                Brush.verticalGradient(
-                                                    colors = listOf(
-                                                        Color(0xFFD4C7EE),
-                                                        Color(0xFFBAA6DD),
-                                                        Color(0xFFA58ED0)
-                                                    )
-                                                )
-                                            )
-                                            .clickable {
-                                                showExitConfirmDialog = false
-                                                com.math.solitaire.presentation.util.GameSettingsManager.playButtonClickSound(context)
-                                            }
-                                            .padding(2.dp),
-                                        contentAlignment = if (isPersian) Alignment.CenterEnd else Alignment.Center
-                                    ) {
-                                        Row(
-                                            modifier = if (isPersian) Modifier.padding(end = 6.dp) else Modifier,
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = if (isPersian) Arrangement.End else Arrangement.Center
-                                        ) {
-                                            if (isPersian) {
-                                                OutlinedText(
-                                                    text = LocaleHelper.exitStayBtn(isPersian),
-                                                    textColor = Color.White,
-                                                    outlineColor = Color(0xFF6B5196),
-                                                    outlineWidth = 12.5f,
-                                                    fontSize = 24.sp,
-                                                    fontWeight = FontWeight.Black
-                                                )
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                androidx.compose.foundation.Image(
-                                                    painter = painterResource(id = R.drawable.play),
-                                                    contentDescription = "Stay",
-                                                    modifier = Modifier.size(57.dp)
-                                                )
-                                            } else {
-                                                androidx.compose.foundation.Image(
-                                                    painter = painterResource(id = R.drawable.play),
-                                                    contentDescription = "Stay",
-                                                    modifier = Modifier.size(57.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                OutlinedText(
-                                                    text = LocaleHelper.exitStayBtn(isPersian),
-                                                    textColor = Color.White,
-                                                    outlineColor = Color(0xFF6B5196),
-                                                    outlineWidth = 12.5f,
-                                                    fontSize = 24.sp,
-                                                    fontWeight = FontWeight.Black
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // 2. Secondary Action: Leave to Menu (3D Store structure, RED Exit Button)
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(0.72f)
-                                            .heightIn(min = 84.dp)
-                                            .shadow(10.dp, RoundedCornerShape(20.dp))
-                                            .clip(RoundedCornerShape(20.dp))
-                                            .background(Color(0xFF7F1D1D))
-                                            .padding(bottom = 4.dp)
-                                            .clip(RoundedCornerShape(17.dp))
-                                            .background(
-                                                Brush.verticalGradient(
-                                                    colors = listOf(
-                                                        Color(0xFFF87171),
-                                                        Color(0xFFDC2626),
-                                                        Color(0xFFB91C1C)
-                                                    )
-                                                )
-                                            )
-                                            .clickable {
-                                                showExitConfirmDialog = false
-                                                onBackToMenu()
-                                            }
-                                            .padding(2.dp),
-                                        contentAlignment = if (isPersian) Alignment.CenterEnd else Alignment.Center
-                                    ) {
-                                        Row(
-                                            modifier = if (isPersian) Modifier.padding(end = 6.dp) else Modifier,
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = if (isPersian) Arrangement.End else Arrangement.Center
-                                        ) {
-                                            if (isPersian) {
-                                                OutlinedText(
-                                                    text = LocaleHelper.exitLeaveBtn(isPersian),
-                                                    textColor = Color.White,
-                                                    outlineColor = Color(0xFF7F1D1D),
-                                                    outlineWidth = 12.5f,
-                                                    fontSize = 24.sp,
-                                                    fontWeight = FontWeight.Black
-                                                )
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                androidx.compose.foundation.Image(
-                                                    painter = painterResource(id = R.drawable.exit),
-                                                    contentDescription = "Exit to Menu",
-                                                    modifier = Modifier.size(57.dp)
-                                                )
-                                            } else {
-                                                androidx.compose.foundation.Image(
-                                                    painter = painterResource(id = R.drawable.exit),
-                                                    contentDescription = "Exit to Menu",
-                                                    modifier = Modifier.size(57.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                OutlinedText(
-                                                    text = LocaleHelper.exitLeaveBtn(isPersian),
-                                                    textColor = Color.White,
-                                                    outlineColor = Color(0xFF7F1D1D),
-                                                    outlineWidth = 12.5f,
-                                                    fontSize = 24.sp,
-                                                    fontWeight = FontWeight.Black
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                MenuWideButton(
+                    text = LocaleHelper.exitStayBtn(isPersian),
+                    isPersian = isPersian,
+                    onClick = {
+                        showExitConfirmDialog = false
+                        GameSettingsManager.playButtonClickSound(context)
+                    },
+                    icon = { MenuIcon(R.drawable.play, "Stay") }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                MenuWideButton(
+                    text = LocaleHelper.exitLeaveBtn(isPersian),
+                    isPersian = isPersian,
+                    onClick = {
+                        showExitConfirmDialog = false
+                        onBackToMenu()
+                    },
+                    face = MenuRedBrush,
+                    back = MenuRedBack,
+                    outline = MenuRedBack,
+                    icon = { MenuIcon(R.drawable.exit, "Exit to Menu") }
+                )
             }
         }
 
-        // 6. HAMBURGER MENU / SETTINGS OVERLAY DIALOG (MATCHING REFERENCE UI SCREENSHOT)
+// 6. SETTINGS + THEME
         if (showHamburgerMenu) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.75f))
-                    .zIndex(200f)
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) { showHamburgerMenu = false },
-                contentAlignment = Alignment.Center
-            ) {
-                // Outer Dark 3D Frame
-                Box(
-                    modifier = Modifier
-                        .width(330.dp)
-                        .shadow(24.dp, RoundedCornerShape(32.dp))
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(Color(0xFF26005A))
-                        .padding(bottom = 7.dp)
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFF8B35FA),
-                                    Color(0xFF6414CE),
-                                    DarkBg,
-                                    Color(0xFF380084)
-                                )
-                            )
-                        )
-                        .clickable(enabled = false) {}
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        // Outer Header Bar (Title + Close Button)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(72.dp)
-                                .padding(horizontal = 16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            OutlinedText(
-                                text = LocaleHelper.settingsTitle(isPersian),
-                                textColor = Color.White,
-                                outlineColor = Color(0xFF190D69),
-                                outlineWidth = 12.5f,
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
-                            )
-
-                            // Top Right Circular Close Button (cancel.png)
-                            androidx.compose.foundation.Image(
-                                painter = androidx.compose.ui.res.painterResource(id = com.math.solitaire.R.drawable.cancel),
-                                contentDescription = "Close Settings",
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .size(40.dp)
-                                    .clickable { showHamburgerMenu = false }
-                            )
-                        }
-
-                        // Inner Light 3D Tray (کادر داخلی روشن کمی کوچک‌تر دکمه‌ها)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 10.dp, end = 10.dp, bottom = 12.dp)
-                                .shadow(10.dp, RoundedCornerShape(22.dp))
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(Color(0xFF8F76BE))
-                                .padding(bottom = 5.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color(0xFFEADBFC),
-                                            PopupBg,
-                                            Color(0xFFC7B6E4)
-                                        )
-                                    )
-                                )
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 490.dp)
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(vertical = 16.dp, horizontal = 6.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                // Sound & Haptic Row (Two Square 84dp x 84dp 3D Buttons in BAA6DD style)
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(0.72f),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                            // 1. Sound Speaker Toggle (Square 84dp x 84dp 3D Button)
-                            Box(
-                                modifier = Modifier
-                                    .size(84.dp)
-                                    .shadow(10.dp, RoundedCornerShape(20.dp))
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF6B5196))
-                                    .padding(bottom = 4.dp)
-                                    .clip(RoundedCornerShape(17.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color(0xFFD4C7EE),
-                                                Color(0xFFBAA6DD),
-                                                Color(0xFFA58ED0)
-                                            )
-                                        )
-                                    )
-                                    .clickable {
-                                        val next = !isSoundEnabled
-                                        isSoundEnabled = next
-                                        com.math.solitaire.presentation.util.GameSettingsManager.setSoundEnabled(context, next)
-                                        if (next) {
-                                            com.math.solitaire.presentation.util.GameSettingsManager.playButtonClickSound(context)
-                                        }
-                                    }
-                                    .padding(2.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.sound),
-                                    contentDescription = "Sound",
-                                    modifier = Modifier.size(60.dp),
-                                    colorFilter = if (!isSoundEnabled) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
-                                    alpha = if (isSoundEnabled) 1f else 0.4f
-                                )
-                            }
-
-                            // 2. Haptic Vibration Toggle (Square 84dp x 84dp 3D Button)
-                            Box(
-                                modifier = Modifier
-                                    .size(84.dp)
-                                    .shadow(10.dp, RoundedCornerShape(20.dp))
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF6B5196))
-                                    .padding(bottom = 4.dp)
-                                    .clip(RoundedCornerShape(17.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color(0xFFD4C7EE),
-                                                Color(0xFFBAA6DD),
-                                                Color(0xFFA58ED0)
-                                            )
-                                        )
-                                    )
-                                    .clickable {
-                                        val next = !isHapticEnabled
-                                        isHapticEnabled = next
-                                        com.math.solitaire.presentation.util.GameSettingsManager.setHapticEnabled(context, next)
-                                        if (next) {
-                                            com.math.solitaire.presentation.util.GameSettingsManager.vibrateLight(context)
-                                        }
-                                    }
-                                    .padding(2.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.vibrate),
-                                    contentDescription = "Vibration",
-                                    modifier = Modifier.size(60.dp),
-                                    colorFilter = if (!isHapticEnabled) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
-                                    alpha = if (isHapticEnabled) 1f else 0.4f
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Action Buttons Column (All buttons 65% width of popup, +30% taller height, border DarkBg, 2dp internal padding, 60dp icons)
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            // 1. Theme Button (Opens separate theme details dialog)
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.72f)
-                                    .heightIn(min = 84.dp)
-                                    .shadow(10.dp, RoundedCornerShape(20.dp))
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF6B5196))
-                                    .padding(bottom = 4.dp)
-                                    .clip(RoundedCornerShape(17.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color(0xFFD4C7EE),
-                                                Color(0xFFBAA6DD),
-                                                Color(0xFFA58ED0)
-                                            )
-                                        )
-                                    )
-                                    .clickable { showThemeDialog = true }
-                                    .padding(2.dp),
-                                contentAlignment = if (isPersian) Alignment.CenterEnd else Alignment.Center
-                            ) {
-                                Row(
-                                    modifier = if (isPersian) Modifier.padding(end = 6.dp) else Modifier,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = if (isPersian) Arrangement.End else Arrangement.Center
-                                ) {
-                                    if (isPersian) {
-                                        OutlinedText(
-                                             text = "رنگ‌بندی بازی",
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF6B5196),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 25.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "🎨",
-                                            fontSize = 45.sp
-                                        )
-                                    } else {
-                                        Text(
-                                            text = "🎨",
-                                            fontSize = 45.sp
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        OutlinedText(
-                                             text = "Oyun Teması",
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF6B5196),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 24.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                    }
-                                }
-                            }
-
-                            // 2. Open Store Pill (BAA6DD, 57dp icon, 72% width)
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.72f)
-                                    .heightIn(min = 84.dp)
-                                    .shadow(10.dp, RoundedCornerShape(20.dp))
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF6B5196))
-                                    .padding(bottom = 4.dp)
-                                    .clip(RoundedCornerShape(17.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color(0xFFD4C7EE),
-                                                Color(0xFFBAA6DD),
-                                                Color(0xFFA58ED0)
-                                            )
-                                        )
-                                    )
-                                    .clickable {
-                                        showHamburgerMenu = false
-                                        onOpenStore()
-                                    }
-                                    .padding(2.dp),
-                                contentAlignment = if (isPersian) Alignment.CenterEnd else Alignment.Center
-                            ) {
-                                Row(
-                                    modifier = if (isPersian) Modifier.padding(end = 6.dp) else Modifier,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = if (isPersian) Arrangement.End else Arrangement.Center
-                                ) {
-                                    if (isPersian) {
-                                        OutlinedText(
-                                             text = LocaleHelper.storeTitle(isPersian),
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF6B5196),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 27.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Image(
-                                            painter = painterResource(id = R.drawable.buy),
-                                            contentDescription = "Store",
-                                            modifier = Modifier.size(57.dp)
-                                        )
-                                    } else {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.buy),
-                                            contentDescription = "Store",
-                                            modifier = Modifier.size(57.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        OutlinedText(
-                                             text = LocaleHelper.storeTitle(isPersian),
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF6B5196),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 27.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                    }
-                                }
-                            }
-
-                            // 3. Restart Level (BAA6DD, 57dp icon, 72% width)
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.72f)
-                                    .heightIn(min = 84.dp)
-                                    .shadow(10.dp, RoundedCornerShape(20.dp))
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF6B5196))
-                                    .padding(bottom = 4.dp)
-                                    .clip(RoundedCornerShape(17.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color(0xFFD4C7EE),
-                                                Color(0xFFBAA6DD),
-                                                Color(0xFFA58ED0)
-                                            )
-                                        )
-                                    )
-                                    .clickable {
-                                        showHamburgerMenu = false
-                                        onRestartLevel()
-                                    }
-                                    .padding(2.dp),
-                                contentAlignment = if (isPersian) Alignment.CenterEnd else Alignment.Center
-                            ) {
-                                Row(
-                                    modifier = if (isPersian) Modifier.padding(end = 6.dp) else Modifier,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = if (isPersian) Arrangement.End else Arrangement.Center
-                                ) {
-                                    if (isPersian) {
-                                        OutlinedText(
-                                             text = if (isPersian) "شروع مجدد" else "Tekrar",
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF6B5196),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 25.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Image(
-                                            painter = painterResource(id = R.drawable.restart),
-                                            contentDescription = "Restart",
-                                            modifier = Modifier.size(57.dp)
-                                        )
-                                    } else {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.restart),
-                                            contentDescription = "Restart",
-                                            modifier = Modifier.size(57.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        OutlinedText(
-                                             text = if (isPersian) "شروع مجدد" else "Tekrar",
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF6B5196),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 25.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                    }
-                                }
-                            }
-
-                            // 4. Exit to Main Menu (3D Store structure, RED Exit Button, 72% width)
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.72f)
-                                    .heightIn(min = 84.dp)
-                                    .shadow(10.dp, RoundedCornerShape(20.dp))
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF7F1D1D))
-                                    .padding(bottom = 4.dp)
-                                    .clip(RoundedCornerShape(17.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color(0xFFF87171),
-                                                Color(0xFFDC2626),
-                                                Color(0xFFB91C1C)
-                                            )
-                                        )
-                                    )
-                                    .clickable {
-                                        showHamburgerMenu = false
-                                        onBackToMenu()
-                                    }
-                                    .padding(2.dp),
-                                contentAlignment = if (isPersian) Alignment.CenterEnd else Alignment.Center
-                            ) {
-                                Row(
-                                    modifier = if (isPersian) Modifier.padding(end = 6.dp) else Modifier,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = if (isPersian) Arrangement.End else Arrangement.Center
-                                ) {
-                                    if (isPersian) {
-                                        OutlinedText(
-                                             text = if (isPersian) "منوی اصلی" else "Ana Menü",
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF7F1D1D),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 25.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Image(
-                                            painter = painterResource(id = R.drawable.exit),
-                                            contentDescription = "Main Menu",
-                                            modifier = Modifier.size(57.dp)
-                                        )
-                                    } else {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.exit),
-                                            contentDescription = "Main Menu",
-                                            modifier = Modifier.size(57.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        OutlinedText(
-                                             text = if (isPersian) "منوی اصلی" else "Ana Menü",
-                                             textColor = Color.White,
-                                             outlineColor = Color(0xFF7F1D1D),
-                                             outlineWidth = 12.5f,
-                                             fontSize = 25.sp,
-                                             fontWeight = FontWeight.Black
-                                         )
-                                    }
-                                }
-                            }
-                        }
-                    }
+            SettingsDialog(
+                isPersian = isPersian,
+                soundEnabled = isSoundEnabled,
+                hapticEnabled = isHapticEnabled,
+                onSoundChange = {
+                    isSoundEnabled = it
+                    GameSettingsManager.setSoundEnabled(context, it)
+                },
+                onHapticChange = {
+                    isHapticEnabled = it
+                    GameSettingsManager.setHapticEnabled(context, it)
+                },
+                onDismiss = { showHamburgerMenu = false },
+                onOpenTheme = { showThemeDialog = true },
+                onOpenStore = {
+                    showHamburgerMenu = false
+                    onOpenStore()
+                },
+                onRestart = {
+                    showHamburgerMenu = false
+                    onRestartLevel()
+                },
+                onMainMenu = {
+                    showHamburgerMenu = false
+                    onBackToMenu()
                 }
-            }
+            )
         }
-    }
-}
 
-        // 7. SEPARATE THEME SELECTION MODAL DIALOG
         if (showThemeDialog) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.75f))
-                    .zIndex(260f)
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) { showThemeDialog = false },
-                contentAlignment = Alignment.Center
-            ) {
-                // Outer Dark 3D Frame
-                Box(
-                    modifier = Modifier
-                        .width(330.dp)
-                        .shadow(24.dp, RoundedCornerShape(32.dp))
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(Color(0xFF26005A))
-                        .padding(bottom = 7.dp)
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFF8B35FA),
-                                    Color(0xFF6414CE),
-                                    DarkBg,
-                                    Color(0xFF380084)
-                                )
-                            )
-                        )
-                        .clickable(enabled = false) {}
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        // Outer Header Bar (Title + Close Button)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(72.dp)
-                                .padding(horizontal = 14.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            OutlinedText(
-                                text = if (isPersian) "انتخاب رنگ‌بندی بازی" else "Tema Seçimi",
-                                textColor = Color.White,
-                                outlineColor = Color(0xFF190D69),
-                                outlineWidth = 12.5f,
-                                fontSize = if (isPersian) 24.sp else 28.sp,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
-                            )
-
-                            // Close Button
-                            Image(
-                                painter = painterResource(id = R.drawable.cancel),
-                                contentDescription = "Close",
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .size(38.dp)
-                                    .clickable { showThemeDialog = false }
-                            )
-                        }
-
-                        // Inner Light 3D Tray (کادر داخلی روشن کمی کوچک‌تر دکمه‌ها)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 10.dp, end = 10.dp, bottom = 12.dp)
-                                .shadow(10.dp, RoundedCornerShape(22.dp))
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(Color(0xFF8F76BE))
-                                .padding(bottom = 5.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color(0xFFEADBFC),
-                                            PopupBg,
-                                            Color(0xFFC7B6E4)
-                                        )
-                                    )
-                                )
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 12.dp, horizontal = 6.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                com.math.solitaire.presentation.ui.components.ThemeSelectorSection(
-                                    isPersian = isPersian,
-                                    fontFamily = nunitoFont,
-                                    onThemeSelected = {
-                                        showThemeDialog = false
-                                        showHamburgerMenu = false
-                                    }
-                                )
-                            }
-                        }
-                    }
+            ThemeDialog(
+                isPersian = isPersian,
+                onDismiss = { showThemeDialog = false },
+                onThemeSelected = {
+                    showThemeDialog = false
+                    showHamburgerMenu = false
                 }
-            }
+            )
+        }
+        // THEME INTRO BOTTOM SHEET (no dark scrim, board stays visible)
+        AnimatedVisibility(
+            visible = showThemeIntro,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(400f),
+            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+        ) {
+            ThemeIntroSheet(
+                rewardCoins = GameSettingsManager.THEME_REWARD_COINS,
+                onDismiss = { showThemeIntro = false },
+                onConfirm = {
+                    showThemeIntro = false
+                    onClaimThemeReward(GameSettingsManager.THEME_REWARD_COINS)
+                }
+            )
         }
 
-        // 5. FLOATING COIN FEEDBACK OVERLAYS
-        floatingCoins.forEach { item ->
-            key(item.id) {
-                val animY = remember { Animatable(0f) }
-                val animAlpha = remember { Animatable(1f) }
-                
-                LaunchedEffect(Unit) {
-                    launch {
-                        animY.animateTo(-140f, animationSpec = tween(1500, easing = LinearOutSlowInEasing))
-                    }
-                    launch {
-                        animAlpha.animateTo(0f, animationSpec = tween(1500, easing = LinearOutSlowInEasing))
-                    }
-                    delay(1500) // Wait for animations to complete before removing from list
-                    floatingCoins = floatingCoins.filter { it.id != item.id }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .offset {
-                            IntOffset(
-                                x = item.startOffset.x.roundToInt(),
-                                y = (item.startOffset.y + animY.value).roundToInt()
-                            )
+        // TUTORIAL SPOTLIGHT + FINGER
+        if (isTutorialMode && !showHamburgerMenu && !showExitConfirmDialog) {
+            val srcBounds = tutorialHint?.let {
+                if (it.action == TutorialAction.TAP_STOCK) cardBounds["stock_pile"]
+                else it.cardId?.let { id -> cardBounds[id] }
+            }
+            val dstBounds = tutorialHint?.let { h ->
+                when {
+                    h.slotId != null -> dropZoneBounds[h.slotId.toString()]
+                    h.columnIdx != null -> {
+                        val last = tableauPiles[h.columnIdx].lastOrNull()
+                        if (last != null) cardBounds[last.id]
+                        else tableauBounds[h.columnIdx]?.let { b ->
+                            val w = with(density) { 85.dp.toPx() }
+                            val hgt = with(density) { 110.dp.toPx() }
+                            Rect(b.center.x - w / 2, b.top, b.center.x + w / 2, b.top + hgt)
                         }
-                        .graphicsLayer(
-                            alpha = animAlpha.value,
-                            scaleX = 1.1f,
-                            scaleY = 1.1f
-                        )
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = LocaleHelper.formatNumber(item.text, isPersian),
-                            color = Color(0xFFF1C40F), // Bright Golden Yellow
-                            fontSize = 22.sp, // Larger, more visible font
-                            fontWeight = FontWeight.Black,
-                            style = TextStyle(
-                                shadow = Shadow(
-                                    color = Color.Black.copy(alpha = 0.8f),
-                                    offset = Offset(3f, 3f),
-                                    blurRadius = 6f
-                                )
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        com.math.solitaire.presentation.ui.components.CoinIcon(size = 22.dp)
                     }
+                    else -> null
                 }
             }
+            TutorialSpotlightOverlay(
+                hint = tutorialHint,
+                sourceBounds = srcBounds,
+                targetBounds = dstBounds,
+                isDragging = draggedCards.isNotEmpty(),
+                isPersian = isPersian,
+                fontFamily = nunitoFont,
+                onSkip = onDismissTutorial,
+                modifier = Modifier.zIndex(300f)
+            )
         }
+
 
         // 6. BOOSTER UNLOCK SPOTLIGHT MODAL
-        if (activeTutorial != null && activeTutorial != com.math.solitaire.presentation.viewmodel.TutorialType.LEVEL_1_GUIDE) {
+        if (activeTutorial != null && !isTutorialMode && isDealingFinished) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -2256,6 +1578,11 @@ fun GameScreen(
                     tutorialType = activeTutorial,
                     isPersian = isPersian,
                     fontFamily = nunitoFont,
+                    giftCount = when (activeTutorial) {
+                        TutorialType.UNDO_UNLOCK -> freeUndoCount
+                        TutorialType.HINT_UNLOCK -> freeHintCount
+                        else -> freeJokerCount
+                    }.coerceAtLeast(1),
                     onDismiss = onDismissTutorial
                 )
             }
@@ -2263,67 +1590,3 @@ fun GameScreen(
     }
 }
 
-data class FloatingCoinText(
-    val id: Long,
-    val text: String,
-    val startOffset: Offset
-)
-
-object SoundEffects {
-    fun playCoinSound() {
-        try {
-            Thread {
-                try {
-                    val sampleRate = 44100
-                    val numSamples = (sampleRate * 0.20).toInt()
-                    val sample = DoubleArray(numSamples)
-                    val generatedSnd = ByteArray(2 * numSamples)
-
-                    for (i in 0 until numSamples) {
-                        val freq = if (i < sampleRate * 0.06) 987.77 else 1318.51
-                        val fadePercent = if (i > sampleRate * 0.10) {
-                            maxOf(0.0, 1.0 - ((i - sampleRate * 0.10) / (sampleRate * 0.10)))
-                        } else {
-                            1.0
-                        }
-                        sample[i] = Math.sin(2.0 * Math.PI * i / (sampleRate / freq)) * fadePercent * 0.4
-                    }
-
-                    var idx = 0
-                    for (dVal in sample) {
-                        val valShort = (dVal * 32767).toInt().toShort()
-                        generatedSnd[idx++] = (valShort.toInt() and 0x00ff).toByte()
-                        generatedSnd[idx++] = ((valShort.toInt() and 0xff00) ushr 8).toByte()
-                    }
-
-                    val audioTrack = android.media.AudioTrack.Builder()
-                        .setAudioAttributes(
-                            android.media.AudioAttributes.Builder()
-                                .setUsage(android.media.AudioAttributes.USAGE_GAME)
-                                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                .build()
-                        )
-                        .setAudioFormat(
-                            android.media.AudioFormat.Builder()
-                                .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(sampleRate)
-                                .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
-                                .build()
-                        )
-                        .setBufferSizeInBytes(generatedSnd.size)
-                        .setTransferMode(android.media.AudioTrack.MODE_STATIC)
-                        .build()
-                    audioTrack.write(generatedSnd, 0, generatedSnd.size)
-                    audioTrack.play()
-                    
-                    Thread.sleep(220)
-                    audioTrack.release()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }.start()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-}

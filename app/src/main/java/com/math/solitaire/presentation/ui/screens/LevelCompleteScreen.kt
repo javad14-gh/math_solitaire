@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -63,10 +64,17 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.res.ResourcesCompat
 import com.math.solitaire.R
 import com.math.solitaire.presentation.ui.components.AdBannerPlaceholder
+import com.math.solitaire.presentation.ui.components.CandyButton
 import com.math.solitaire.presentation.ui.components.CoinIcon
 import com.math.solitaire.presentation.ui.components.ConfettiPartyPopper
+import com.math.solitaire.presentation.ui.components.MenuIcon
+import com.math.solitaire.presentation.ui.components.MenuWideButton
+import com.math.solitaire.presentation.ui.components.OutlinedText
+import com.math.solitaire.presentation.ui.components.candyGloss
+import com.math.solitaire.presentation.ui.components.specularGlint
 import com.math.solitaire.presentation.ui.components.rememberNunitoFont
 import com.math.solitaire.presentation.ui.theme.DarkBg
+import com.math.solitaire.presentation.ui.theme.mainBg
 import com.math.solitaire.presentation.util.GameSettingsManager
 import com.math.solitaire.presentation.util.LocaleHelper
 import kotlinx.coroutines.delay
@@ -186,11 +194,21 @@ fun FestiveBuntingAndStar(
         // Draw Strings over flags
         val leftString = Path().apply {
             moveTo(leftStringStart.x, leftStringStart.y)
-            quadraticBezierTo(leftStringControl.x, leftStringControl.y, leftStringEnd.x, leftStringEnd.y)
+            quadraticBezierTo(
+                leftStringControl.x,
+                leftStringControl.y,
+                leftStringEnd.x,
+                leftStringEnd.y
+            )
         }
         val rightString = Path().apply {
             moveTo(rightStringStart.x, rightStringStart.y)
-            quadraticBezierTo(rightStringControl.x, rightStringControl.y, rightStringEnd.x, rightStringEnd.y)
+            quadraticBezierTo(
+                rightStringControl.x,
+                rightStringControl.y,
+                rightStringEnd.x,
+                rightStringEnd.y
+            )
         }
         val stringStroke = Stroke(width = 2.5.dp.toPx())
         val stringColor = Color(0xFF78350F)
@@ -508,7 +526,7 @@ fun LevelCompleteScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkBg)
+            .background(mainBg)
             .padding(16.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -546,7 +564,7 @@ fun LevelCompleteScreen(
                 // 1. Double Reward Button (2X) with Shaking Animation & Video Icon Badge on Edge
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.50f)
+                        .fillMaxWidth(0.5f)
                         .graphicsLayer {
                             rotationZ = shakeRotation
                             translationX = shakeOffsetX
@@ -555,78 +573,52 @@ fun LevelCompleteScreen(
                         },
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    // 3D Tactile Golden Amber Button
-                    Box(
+                    // 3D Candy Gloss Golden Amber Button
+                    val packColorX2 = Color(0xFF518F00)
+                    CandyButton(
+                        onClick = {
+                            if (!isActionTriggered) {
+                                isActionTriggered = true
+                                GameSettingsManager.playButtonClickSound(context)
+                                onDoubleRewardClicked()
+                            }
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .shadow(12.dp, RoundedCornerShape(22.dp))
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        Color(0xFFFDE047),
-                                        Color(0xFFF59E0B),
-                                        Color(0xFFD97706)
-                                    )
-                                )
-                            )
-                            .border(1.8.dp, Color(0xFFFEF08A), RoundedCornerShape(22.dp))
-                            .padding(3.5.dp)
-                            .clip(RoundedCornerShape(18.5.dp))
-                            .background(Color(0xFF78350F)) // 3D bevel shadow base
-                            .padding(bottom = 5.dp)
-                            .clip(RoundedCornerShape(15.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        Color(0xFFFEF08A),
-                                        Color(0xFFFBBF24),
-                                        Color(0xFFF59E0B)
-                                    )
-                                )
-                            )
-                            .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(15.dp))
-                            .clickable(
-                                enabled = !isActionTriggered,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                if (!isActionTriggered) {
-                                    isActionTriggered = true
-                                    GameSettingsManager.playButtonClickSound(context)
-                                    onDoubleRewardClicked()
-                                }
-                            }
-                            .padding(vertical = 10.dp, horizontal = 12.dp),
-                        contentAlignment = Alignment.Center
+                            .heightIn(min = 80.dp),
+                        face = Brush.verticalGradient(
+                            listOf(Color(0xFF95FF0A), Color(0xFF61AA00))
+                        ),
+                        back = packColorX2,
+                        outlineColor = packColorX2,
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
-                        ) {
+                        )
+                        {
+                            val text = LocaleHelper.formatNumber(effectiveDoubleBonus, isPersian)
                             if (isPersian) {
-                                Text(
-                                    text = LocaleHelper.formatNumber(effectiveDoubleBonus, isPersian),
-                                    color = Color(0xFF451A03),
-                                    fontSize = 26.sp,
+                                OutlinedText(
+                                    text = text,
+                                    textColor = Color.White,
+                                    outlineColor = packColorX2,
+                                    outlineWidth = 8f,
+                                    fontSize = 28.sp,
                                     fontWeight = FontWeight.Black,
-                                    fontFamily = nunitoFont,
-                                    maxLines = 1,
-                                    softWrap = false
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 CoinIcon(size = 46.dp)
                             } else {
                                 CoinIcon(size = 46.dp)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = LocaleHelper.formatNumber(effectiveDoubleBonus, isPersian),
-                                    color = Color(0xFF451A03),
-                                    fontSize = 26.sp,
+                                OutlinedText(
+                                    text = text,
+                                    textColor = Color.White,
+                                    outlineColor = packColorX2,
+                                    outlineWidth = 8f,
+                                    fontSize = 28.sp,
                                     fontWeight = FontWeight.Black,
-                                    fontFamily = nunitoFont,
-                                    maxLines = 1,
-                                    softWrap = false
                                 )
                             }
                         }
@@ -665,84 +657,57 @@ fun LevelCompleteScreen(
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // 2. Normal Reward Button (1X) - Identical dimensions to Double button
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.50f)
-                        .shadow(12.dp, RoundedCornerShape(22.dp))
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color(0xFF64748B),
-                                    Color(0xFF475569)
-                                )
-                            )
-                        )
-                        .border(1.8.dp, Color(0xFF94A3B8).copy(alpha = 0.5f), RoundedCornerShape(22.dp))
-                        .padding(3.5.dp)
-                        .clip(RoundedCornerShape(18.5.dp))
-                        .background(Color(0xFF0F172A)) // 3D dark slate bottom base
-                        .padding(bottom = 5.dp) // Creates 3D bevel
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color(0xFF475569),
-                                    Color(0xFF334155),
-                                    Color(0xFF1E293B)
-                                )
-                            )
-                        )
-                        .border(1.dp, Color(0xFF64748B).copy(alpha = 0.4f), RoundedCornerShape(15.dp))
-                        .clickable(
-                            enabled = !isActionTriggered,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
-                            if (!isActionTriggered) {
-                                isActionTriggered = true
-                                GameSettingsManager.playButtonClickSound(context)
-                                val action = if (onNormalRewardClicked != {}) onNormalRewardClicked else onMainMenuClicked
-                                action()
-                            }
+                // 2. Normal Reward Button (1X) - Candy style
+                val packColor = Color(0xFF0094E9)
+                CandyButton(
+                    onClick = {
+                        if (!isActionTriggered) {
+                            isActionTriggered = true
+                            GameSettingsManager.playButtonClickSound(context)
+                            onNormalRewardClicked()
                         }
-                        .padding(vertical = 10.dp, horizontal = 12.dp),
-                    contentAlignment = Alignment.Center
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .heightIn(min = 80.dp),
+                    face = Brush.verticalGradient(
+                        listOf(Color(0xFF99DAFF), Color(0xFF42BAFF))
+                    ),
+                    back = packColor,
+                    outlineColor = packColor,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
-                    ) {
+                    )
+                    {
+                        val text = LocaleHelper.formatNumber(effectiveBonus, isPersian)
                         if (isPersian) {
-                            Text(
-                                text = LocaleHelper.formatNumber(effectiveBonus, isPersian),
-                                color = Color.White,
-                                fontSize = 26.sp,
+                            OutlinedText(
+                                text = text,
+                                textColor = Color.White,
+                                outlineColor = packColor,
+                                outlineWidth = 8f,
+                                fontSize = 28.sp,
                                 fontWeight = FontWeight.Black,
-                                fontFamily = nunitoFont,
-                                maxLines = 1,
-                                softWrap = false
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             CoinIcon(size = 46.dp)
                         } else {
                             CoinIcon(size = 46.dp)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = LocaleHelper.formatNumber(effectiveBonus, isPersian),
-                                color = Color.White,
-                                fontSize = 26.sp,
+                            OutlinedText(
+                                text = text,
+                                textColor = Color.White,
+                                outlineColor = packColor,
+                                outlineWidth = 8f,
+                                fontSize = 28.sp,
                                 fontWeight = FontWeight.Black,
-                                fontFamily = nunitoFont,
-                                maxLines = 1,
-                                softWrap = false
                             )
                         }
                     }
                 }
             }
-
             // Ad Banner Footer
             AdBannerPlaceholder(isAdFree = isAdFree)
         }

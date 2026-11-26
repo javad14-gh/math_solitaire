@@ -2,10 +2,10 @@ package com.math.solitaire.presentation.viewmodel
 
 import android.app.Activity
 import android.content.Context
+import com.math.solitaire.analytics.Analytics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.math.solitaire.ads.AdManager
-import com.math.solitaire.data.model.Category
 import com.math.solitaire.data.model.FoundationSlot
 import com.math.solitaire.data.model.LevelData
 import com.math.solitaire.data.model.SolitaireCard
@@ -15,7 +15,6 @@ import com.math.solitaire.domain.LevelGenerator
 import com.math.solitaire.data.model.SavedGameSession
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.decodeFromString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,19 +32,21 @@ import com.math.solitaire.presentation.ui.components.MessageType
 import com.math.solitaire.data.billing.InAppBillingManager
 import com.math.solitaire.data.billing.MyketBillingConfig
 import android.util.Log
+import com.math.solitaire.presentation.util.GameSettingsManager
 
 sealed interface ScreenState {
     object Splash : ScreenState
+    object InitialLoading : ScreenState
     object MainMenu : ScreenState
     object Loading : ScreenState
     object Gameplay : ScreenState
     object LevelComplete : ScreenState
-    object GameOver : ScreenState // Defeat screen
     object Store : ScreenState // Full-screen store
 }
 
 enum class TutorialType {
     LEVEL_1_GUIDE,
+    LEVEL_2_GUIDE,
     UNDO_UNLOCK,
     HINT_UNLOCK,
     JOKER_UNLOCK
@@ -82,8 +83,6 @@ data class GameUiState(
     val completedCategoryName: String? = null,
     val shatteringJokerId: String? = null,
     val isAdFree: Boolean = false,
-    val showStoreDialog: Boolean = false,
-    val showDailyRewardDialog: Boolean = false,
     val dailyRewardState: DailyRewardState? = null,
     val dailyRewardHasUnclaimed: Boolean = false,
     val restartCountInLevel: Int = 0,
@@ -102,12 +101,18 @@ data class GameUiState(
     val hasFreeHint: Boolean = false,
     val hasFreeJoker: Boolean = false,
     val activeTutorial: TutorialType? = null,
-    val level1TutorialStep: Int = 0,
+
     val shouldAnimateDeal: Boolean = true,
     val activeMessage: InGameMessage? = null
 )
 
+
 class GameViewModel : ViewModel() {
+    companion object {
+        const val EXTRA_MOVES_COIN_COST = 87
+        const val EXTRA_MOVES_FOR_COINS = 7   // هر عددی که می‌خوای
+        const val EXTRA_MOVES_FOR_AD = 7      // هر عددی که می‌خوای
+    }
     private val undoStack = mutableListOf<SavedGameSession>()
     private var isAdvancingLevel = false
     private var levelsSinceLastAd = 0
@@ -116,6 +121,20 @@ class GameViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
+    private var levelStartMs = 0L
+
+    private fun logLevelEnd(result: String) {
+        val s = _uiState.value
+        Analytics.log("level_end", mapOf(
+            "level" to s.levelNumber,
+            "difficulty" to (s.levelData?.difficulty ?: ""),
+            "result" to result,
+            "moves_left" to s.movesRemaining,
+            "errors" to s.errorsInLevel,
+            "restarts" to s.restartCountInLevel,
+            "duration_sec" to ((System.currentTimeMillis() - levelStartMs) / 1000)
+        ))
+    }
 
     private val levelGenerator = LevelGenerator()
     private var isDatabaseReady = false
@@ -132,11 +151,23 @@ class GameViewModel : ViewModel() {
             }
         }
     }
-
+    private fun resumeWithExtraMoves(context: Context, moves: Int) {
+        _uiState.update {
+            it.copy(
+                movesRemaining = moves,
+                showOutofMovesDialog = false,
+                screenState = ScreenState.Gameplay,
+                shouldAnimateDeal = false
+            )
+        }
+        saveActiveSessionToPrefs(context)
+    }
     fun dismissUserMessage() {
         messageDismissJob?.cancel()
         _uiState.update { it.copy(activeMessage = null) }
     }
+    private fun logAd(source: String) =
+        Analytics.log("ad_rewarded", mapOf("source" to source, "level" to _uiState.value.levelNumber))
 
     fun initDatabase(context: Context) {
         // Math Solitaire uses algorithmic generation — no JSON file to load
@@ -159,11 +190,13 @@ class GameViewModel : ViewModel() {
     }
 
     fun onSplashFinished() {
-        _uiState.update { 
-            it.copy(
-                screenState = ScreenState.MainMenu,
-                showDailyRewardDialog = false
-            ) 
+        if (_uiState.value.screenState != ScreenState.Splash) return
+        _uiState.update {
+            it.copy(screenState = ScreenState.InitialLoading)
+        }
+        viewModelScope.launch {
+            delay(1200L)   // کمی بیشتر از انیمیشن نوار (۱٫۰۵ ثانیه)
+            _uiState.update { it.copy(screenState = ScreenState.MainMenu) }
         }
     }
 
@@ -175,8 +208,7 @@ class GameViewModel : ViewModel() {
         undoStack.clear() // Clear undo history on fresh start
         clearActiveSessionFromPrefs(activity, currentLvl)
         
-        val shouldShowAd = !_uiState.value.isAdFree && 
-                           isAdvancingLevel && 
+        val shouldShowAd = !_uiState.value.isAdFree &&
                            currentLvl > 5 && 
                            levelsSinceLastAd >= AD_INTERVAL_LEVELS
 
@@ -210,6 +242,7 @@ class GameViewModel : ViewModel() {
         } else {
             emptySet()
         }
+        val isPersianLang = LocaleHelper.isPersian(context)
         val generated = withContext(Dispatchers.Default) {
             levelGenerator.generateLevel(
                 database = com.math.solitaire.data.model.WordDatabase(emptyList(), emptyList()),
@@ -233,7 +266,7 @@ class GameViewModel : ViewModel() {
 
         val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
 
-        val isUndoUnlocked = levelNum >= 2
+        val isUndoUnlocked = levelNum >= 4
         val isHintUnlocked = levelNum >= 8
         val isJokerUnlocked = levelNum >= 10
 
@@ -248,9 +281,11 @@ class GameViewModel : ViewModel() {
         if (levelNum == 1 && !prefs.getBoolean("tutorial_lvl1_completed", false)) {
             activeTutorial = TutorialType.LEVEL_1_GUIDE
         }
+        // Check Level 2 interactive guide
+        // Level-2 guide disabled in math: it relies on the hand-made word tutorial board (tut2_*)
 
         // Check Undo tutorial (Level 2)
-        if (levelNum >= 2 && !prefs.getBoolean("tutorial_undo_seen", false)) {
+        if (levelNum >= 4 && !prefs.getBoolean("tutorial_undo_seen", false)) {
             activeTutorial = TutorialType.UNDO_UNLOCK
             freeUndoCount = maxOf(freeUndoCount, 1)
             prefs.edit()
@@ -316,17 +351,27 @@ class GameViewModel : ViewModel() {
                 hasFreeJoker = freeJokerCount > 0,
                 isStarterPackPurchased = isStarterPackPurchased,
                 activeTutorial = activeTutorial,
-                level1TutorialStep = 0
             )
+
         }
+        levelStartMs = System.currentTimeMillis()
+        Analytics.log("level_start", mapOf(
+            "level" to levelNum,
+            "difficulty" to generated.difficulty,
+            "moves" to calculatedMoves,
+            "restarts" to _uiState.value.restartCountInLevel,
+            "resumed" to false,
+            "fallback" to generated.isFallback
+        ))
         isAdvancingLevel = false
     }
 
     fun dismissTutorial(context: Context) {
-        val currentTut = _uiState.value.activeTutorial
-        if (currentTut == TutorialType.LEVEL_1_GUIDE) {
-            val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putBoolean("tutorial_lvl1_completed", true).apply()
+        val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
+        when (_uiState.value.activeTutorial) {
+            TutorialType.LEVEL_1_GUIDE -> prefs.edit().putBoolean("tutorial_lvl1_completed", true).apply()
+            TutorialType.LEVEL_2_GUIDE -> prefs.edit().putBoolean("tutorial_lvl2_completed", true).apply()
+            else -> {}
         }
         _uiState.update { it.copy(activeTutorial = null) }
     }
@@ -454,11 +499,6 @@ class GameViewModel : ViewModel() {
             val (newTableaus, newWaste) = removeCardsFromSource(cards)
             val newTotalMatched = _uiState.value.totalMatchedWordsCount + newlyMatchedWordsCount
 
-            val nextTutStep = if (_uiState.value.levelNumber == 1 && _uiState.value.activeTutorial == TutorialType.LEVEL_1_GUIDE) {
-                if (cards.any { it.isCategory }) 1 else 2
-            } else {
-                _uiState.value.level1TutorialStep
-            }
 
             pushToUndoStack()
             _uiState.update {
@@ -471,7 +511,6 @@ class GameViewModel : ViewModel() {
                     totalMatchedWordsCount = newTotalMatched,
                     movesRemaining = maxOf(0, it.movesRemaining - 1),
                     selectedCardId = null,
-                    level1TutorialStep = nextTutStep
                 )
             }
             saveCoinsToPrefs(context, _uiState.value.coins)
@@ -486,6 +525,7 @@ class GameViewModel : ViewModel() {
                 val totalForCategory = _uiState.value.levelData?.targetWords?.count { it.categoryId == targetCategory.id } ?: 4
                 val requiredCount = if (totalForCategory > 0) totalForCategory else 4
                 if (tempMatchedWords.isNotEmpty() && tempMatchedWords.size >= requiredCount) {
+                    com.math.solitaire.presentation.util.GameSettingsManager.vibrateSuccess(context)
                     _uiState.update { it.copy(completedCategoryName = targetCategory.name) }
                     viewModelScope.launch {
                         delay(2200)
@@ -521,6 +561,15 @@ class GameViewModel : ViewModel() {
         if (cards.isEmpty()) return false
         if (_uiState.value.movesRemaining <= 0 || _uiState.value.showOutofMovesDialog) {
             checkMovesRemaining()
+            return false
+        }
+        if (_uiState.value.activeTutorial == TutorialType.LEVEL_1_GUIDE) {
+            val isPersian = LocaleHelper.isPersian(context)
+            showUserMessage(
+                if (isPersian) "در آموزش فقط کارتی را که نشان داده شده حرکت بده 👆\u200F"
+                else "Eğitimde sadece gösterilen kartı hareket ettir 👆",
+                MessageType.INFO
+            )
             return false
         }
         val tableaus = _uiState.value.tableauPiles.map { it.toMutableList() }
@@ -683,12 +732,21 @@ class GameViewModel : ViewModel() {
     }
 
     private fun checkMovesRemaining() {
-        if (_uiState.value.movesRemaining <= 0 && _uiState.value.totalMatchedWordsCount < _uiState.value.totalWordsToMatch) {
+        val s = _uiState.value
+        if (s.movesRemaining <= 0 && s.totalMatchedWordsCount < s.totalWordsToMatch) {
+            if (!s.showOutofMovesDialog) {
+                Analytics.log("out_of_moves", mapOf(
+                    "level" to s.levelNumber,
+                    "matched" to s.totalMatchedWordsCount,
+                    "total" to s.totalWordsToMatch
+                ))
+            }
             _uiState.update { it.copy(showOutofMovesDialog = true) }
         }
     }
 
     private fun triggerLevelComplete(context: Context) {
+        logLevelEnd("win")
         val currentLvl = _uiState.value.levelNumber
         val isReplay = _uiState.value.completedLevels.contains(currentLvl)
         val bonus = if (isReplay) 10 else when (_uiState.value.levelData?.difficulty) {
@@ -704,6 +762,9 @@ class GameViewModel : ViewModel() {
         val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
         if (currentLvl == 1) {
             prefs.edit().putBoolean("tutorial_lvl1_completed", true).apply()
+        }
+        if (currentLvl == 2) {
+            prefs.edit().putBoolean("tutorial_lvl2_completed", true).apply()
         }
         if (currentLvl >= 5) {
             levelsSinceLastAd++
@@ -728,34 +789,32 @@ class GameViewModel : ViewModel() {
     }
 
     fun purchaseExtraMoves(activity: Activity) {
-        if (_uiState.value.coins >= 75) {
-            _uiState.update {
-                it.copy(
-                    coins = it.coins - 75,
-                    movesRemaining = 5,
-                    showOutofMovesDialog = false
-                )
-            }
+        if (_uiState.value.coins >= EXTRA_MOVES_COIN_COST) {
+            _uiState.update { it.copy(coins = it.coins - EXTRA_MOVES_COIN_COST) }
             saveCoinsToPrefs(activity, _uiState.value.coins)
-            saveActiveSessionToPrefs(activity)
+            // purchaseExtraMoves
+            Analytics.log("out_of_moves_choice", mapOf("choice" to "coins", "level" to _uiState.value.levelNumber))
+            resumeWithExtraMoves(activity, EXTRA_MOVES_FOR_COINS)
         } else {
-            watchAdForExtraMoves(activity)
+            val isPersian = LocaleHelper.isPersian(activity)
+            showUserMessage(
+                if (isPersian) "سکه کافی نیست! می‌توانی با تماشای ویدیو ادامه بدهی.\u200F"
+                else "Yetersiz altın! Video izleyerek devam edebilirsiniz.",
+                MessageType.WARNING
+            )
         }
     }
 
     fun watchAdForExtraMoves(activity: Activity) {
         adManager.showRewarded(activity) {
-            _uiState.update {
-                it.copy(
-                    movesRemaining = 5,
-                    showOutofMovesDialog = false
-                )
-            }
-            saveActiveSessionToPrefs(activity)
+            resumeWithExtraMoves(activity, EXTRA_MOVES_FOR_AD)
+            Analytics.log("out_of_moves_choice", mapOf("choice" to "ad", "level" to _uiState.value.levelNumber))
+            logAd("extra_moves")
         }
     }
 
     fun restartLevel(activity: Activity) {
+        logLevelEnd("restart")
         _uiState.update { it.copy(screenState = ScreenState.Loading) }
         viewModelScope.launch {
             loadLevelData(_uiState.value.levelNumber, activity, minDisplayTimeMs = 600L)
@@ -764,16 +823,25 @@ class GameViewModel : ViewModel() {
     }
 
     fun requestRestartLevel(activity: Activity) {
-        val currentRestarts = _uiState.value.restartCountInLevel
-        if (currentRestarts == 0) {
-            _uiState.update { it.copy(restartCountInLevel = 1) }
-            val isPersian = LocaleHelper.isPersian(activity)
-            val msg = if (isPersian) "شروع مجدد مرحله (اولین بار رایگان) 🔄" else "Seviye Yeniden Başlatıldı (İlk Sefer Ücretsiz) 🔄"
-            showUserMessage(msg, MessageType.INFO)
-            restartLevel(activity)
+        // دیالوگ برای هر دو حالت (رایگان و پولی) باز می‌شود
+        _uiState.update { it.copy(showRestartDialog = true) }
+    }
+
+    fun confirmFreeRestart(activity: Activity) {
+        val isFirstFree = _uiState.value.restartCountInLevel == 0
+        val type: String
+        if (isFirstFree) {
+            type = "free_first"                      // per-level free restart, does not touch the hourly timer
         } else {
-            _uiState.update { it.copy(showRestartDialog = true) }
+            if (GameSettingsManager.getFreeRestartRemainingMs(activity) > 0) return   // guard
+            GameSettingsManager.markFreeRestartUsed(activity)
+            type = "free_hourly"
         }
+        Analytics.log("restart", mapOf("type" to type, "level" to _uiState.value.levelNumber))
+        _uiState.update {
+            it.copy(showRestartDialog = false, restartCountInLevel = it.restartCountInLevel + 1)
+        }
+        restartLevel(activity)
     }
 
     fun confirmRestartWithCoins(activity: Activity, onShowToast: (String) -> Unit = {}) {
@@ -792,6 +860,7 @@ class GameViewModel : ViewModel() {
                 restartCountInLevel = it.restartCountInLevel + 1
             )
         }
+        Analytics.log("restart", mapOf("type" to "coins", "level" to _uiState.value.levelNumber))
         saveCoinsToPrefs(activity, _uiState.value.coins)
         restartLevel(activity)
     }
@@ -804,6 +873,8 @@ class GameViewModel : ViewModel() {
                     restartCountInLevel = it.restartCountInLevel + 1
                 )
             }
+            Analytics.log("restart", mapOf("type" to "ad", "level" to _uiState.value.levelNumber))
+            logAd("restart")
             restartLevel(activity)
         }
     }
@@ -826,6 +897,7 @@ class GameViewModel : ViewModel() {
     }
 
     fun returnToMainMenu(context: Context? = null) {
+        if (_uiState.value.screenState == ScreenState.Gameplay) logLevelEnd("quit")
         if (context != null && _uiState.value.movesRemaining <= 0) {
             clearActiveSessionFromPrefs(context, _uiState.value.levelNumber)
         }
@@ -850,6 +922,7 @@ class GameViewModel : ViewModel() {
             val msg = if (isPersian) "+${LocaleHelper.formatNumber(rewardAmount, true)} سکه رایگان دریافت شد! ✨" else "+$rewardAmount Altın kazanıldı! ✨"
             showUserMessage(msg, MessageType.SUCCESS)
         }
+        logAd("store_coins")
     }
 
     fun doubleLevelRewardWithAd(activity: Activity) {
@@ -869,6 +942,7 @@ class GameViewModel : ViewModel() {
                     isLevelRewardDoubled = true
                 )
             }
+            logAd("double_reward")
             saveCoinsToPrefs(activity, _uiState.value.coins)
             returnToMainMenu(activity)
         }
@@ -914,31 +988,17 @@ class GameViewModel : ViewModel() {
                 isStarterPackPurchased = isStarterPackPurchased,
                 dailyRewardState = dailyReward,
                 dailyRewardHasUnclaimed = dailyReward.isReadyToClaimToday,
-                showDailyRewardDialog = false
             ) 
         }
     }
 
-    fun openDailyRewardDialog(context: Context) {
-        val dailyReward = DailyRewardManager.getDailyRewardState(context)
-        _uiState.update {
-            it.copy(
-                dailyRewardState = dailyReward,
-                dailyRewardHasUnclaimed = dailyReward.isReadyToClaimToday,
-                showDailyRewardDialog = true
-            )
-        }
-    }
-
-    fun dismissDailyRewardDialog() {
-        _uiState.update { it.copy(showDailyRewardDialog = false) }
-    }
 
     fun claimDailyReward(activity: Activity, doubleReward: Boolean, onShowToast: (String) -> Unit = {}) {
         val isPersian = LocaleHelper.isPersian(activity)
         if (doubleReward) {
             adManager.showRewarded(activity) { _ ->
                 executeDailyClaim(activity, doubleReward = true, isPersian = isPersian, onShowToast = onShowToast)
+                logAd("daily_double")
             }
         } else {
             executeDailyClaim(activity, doubleReward = false, isPersian = isPersian, onShowToast = onShowToast)
@@ -977,14 +1037,22 @@ class GameViewModel : ViewModel() {
         if (show) openStore() else closeStore()
     }
 
-    fun toggleDailyRewardDialog(show: Boolean) {
-        _uiState.update { it.copy(showDailyRewardDialog = show) }
-    }
 
     fun addCoins(context: Context, amount: Int) {
         val newCoins = _uiState.value.coins + amount
         _uiState.update { it.copy(coins = newCoins) }
         saveCoinsToPrefs(context, newCoins)
+    }
+
+    fun claimThemeReward(context: Context, amount: Int) {
+        if (amount <= 0) return
+        addCoins(context, amount)
+        val isPersian = LocaleHelper.isPersian(context)
+        showUserMessage(
+            if (isPersian) "+${LocaleHelper.formatNumber(amount, true)} سکه هدیه گرفتی! 🎨"
+            else "+$amount Altın hediye kazandın! 🎨",
+            MessageType.SUCCESS
+        )
     }
 
     fun purchaseProduct(activity: Activity, sku: String) {
@@ -1007,6 +1075,11 @@ class GameViewModel : ViewModel() {
         context: Context,
         onShowMessage: (String, MessageType) -> Unit = { msg, type -> showUserMessage(msg, type) }
     ) {
+        Analytics.log("purchase", mapOf(
+            "sku" to sku,
+            "price_toman" to (MyketBillingConfig.ALL_PRODUCTS.find { it.sku == sku }?.priceTomans ?: 0),
+            "level" to _uiState.value.levelNumber
+        ))
         val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
         val isPersian = LocaleHelper.isPersian(context)
 
@@ -1202,15 +1275,6 @@ class GameViewModel : ViewModel() {
         }
     }
 
-    fun buyCoinPack(context: Context, amount: Int) {
-        addCoins(context, amount)
-    }
-
-    fun buyRemoveAds(context: Context) {
-        val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
-        prefs.edit().putBoolean("is_ad_free", true).apply()
-        _uiState.update { it.copy(isAdFree = true) }
-    }
 
     private fun saveCoinsToPrefs(context: Context, newCoins: Int) {
         val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
@@ -1232,7 +1296,7 @@ class GameViewModel : ViewModel() {
         if (session != null && session.movesRemaining > 0) {
             undoStack.clear()
             val prefs = activity.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
-            val isUndoUnlocked = session.levelNumber >= 2
+            val isUndoUnlocked = session.levelNumber >= 4
             val isHintUnlocked = session.levelNumber >= 8
             val isJokerUnlocked = session.levelNumber >= 10
             val freeUndoCount = prefs.getInt("free_undo_count", if (prefs.getBoolean("has_free_undo", false)) 1 else 0)
@@ -1269,9 +1333,23 @@ class GameViewModel : ViewModel() {
                         hasFreeHint = freeHintCount > 0,
                         hasFreeJoker = freeJokerCount > 0,
                         isStarterPackPurchased = isStarterPackPurchased,
-                        activeTutorial = null
+                        activeTutorial = when {
+                            session.levelNumber == 1 && !prefs.getBoolean("tutorial_lvl1_completed", false) ->
+                                TutorialType.LEVEL_1_GUIDE
+                            session.levelNumber == 2 && !prefs.getBoolean("tutorial_lvl2_completed", false) &&
+                                    session.levelData.targetCategories.firstOrNull()?.id?.startsWith("tut2_") == true ->
+                                TutorialType.LEVEL_2_GUIDE
+                            else -> null
+                        }
                     )
                 }
+                levelStartMs = System.currentTimeMillis()
+                Analytics.log("level_start", mapOf(
+                    "level" to session.levelNumber,
+                    "difficulty" to session.levelData.difficulty,
+                    "moves" to session.movesRemaining,
+                    "resumed" to true
+                ))
             }
         } else {
             clearActiveSessionFromPrefs(activity, levelNum)
@@ -1349,7 +1427,7 @@ class GameViewModel : ViewModel() {
     fun undoLastMove(context: Context, onShowToast: (String) -> Unit) {
         val isPersian = LocaleHelper.isPersian(context)
         if (!_uiState.value.isUndoUnlocked) {
-            onShowToast(if (isPersian) "قابلیت بازگشت در مرحله ۲ باز می‌شود!\u200F" else "Geri Al özelliği 2. seviyede açılır!")
+            onShowToast(if (isPersian) "قابلیت بازگشت در مرحله ۴ باز می‌شود!\u200F" else "Geri Al özelliği 4. seviyede açılır!")
             return
         }
         if (_uiState.value.movesRemaining <= 0 || _uiState.value.showOutofMovesDialog) {
@@ -1387,6 +1465,7 @@ class GameViewModel : ViewModel() {
                 shakingCardId = null
             )
         }
+        Analytics.log("booster_use", mapOf("type" to "undo", "free" to isFree, "level" to prevSession.levelNumber))
         if (isFree) {
             val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
             prefs.edit()
@@ -1434,6 +1513,7 @@ class GameViewModel : ViewModel() {
                     hasFreeHint = newHintCount > 0
                 )
             }
+            Analytics.log("booster_use", mapOf("type" to "hint", "free" to isFree, "level" to _uiState.value.levelNumber))
             if (isFree) {
                 val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
                 prefs.edit()
@@ -1503,6 +1583,7 @@ class GameViewModel : ViewModel() {
                 hasFreeJoker = newJokerCount > 0
             )
         }
+        Analytics.log("booster_use", mapOf("type" to "joker", "free" to isFree, "level" to _uiState.value.levelNumber))
 
         if (isFree) {
             val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
@@ -1659,34 +1740,10 @@ class GameViewModel : ViewModel() {
         return null
     }
 
-    fun buyExtraMoves(context: Context, onShowToast: (String) -> Unit) {
-        val isPersian = LocaleHelper.isPersian(context)
-        val state = _uiState.value
-        if (state.coins < 75) {
-            onShowToast(if (isPersian) "سکه ناکافی! (۷۵ 🪙 نیاز است)\u200F" else "Yetersiz altın! (75 🪙 gerekli)")
-            return
-        }
-        _uiState.update {
-            it.copy(
-                movesRemaining = 5,
-                coins = maxOf(0, it.coins - 75),
-                showOutofMovesDialog = false
-            )
-        }
-        saveCoinsToPrefs(context, _uiState.value.coins)
-        saveActiveSessionToPrefs(context)
-        onShowToast(if (isPersian) "۵ فرصت اضافه دریافت شد! (-۷۵ 🪙)\u200F" else "5 Ek Hamle alındı! (-75 🪙)")
-    }
-
-    fun acceptDefeat(context: Context? = null) {
-        if (context != null) {
-            clearActiveSessionFromPrefs(context, _uiState.value.levelNumber)
-        }
-        _uiState.update {
-            it.copy(
-                showOutofMovesDialog = false,
-                screenState = ScreenState.GameOver
-            )
-        }
+    fun acceptDefeat(context: Context) {
+        logLevelEnd("fail")
+        Analytics.log("out_of_moves_choice", mapOf("choice" to "giveup", "level" to _uiState.value.levelNumber))
+        clearActiveSessionFromPrefs(context, _uiState.value.levelNumber)
+        _uiState.update { it.copy(showOutofMovesDialog = false, screenState = ScreenState.MainMenu) }
     }
 }

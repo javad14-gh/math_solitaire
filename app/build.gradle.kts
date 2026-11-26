@@ -20,7 +20,9 @@ android {
             useSupportLibrary = true
         }
 
+        // TODO(math): replace with THIS app's own Tapsell key (currently the word game's key)
         manifestPlaceholders["TapsellMediationAppKey"] = "jqfpqlgflojgicbkqnidhnmppgppjeoqedirholtnaffhkclhoaffepsaphecmrtmhtjnl"
+        //manifestPlaceholders["TapsellMediationAppKey"] = "76798342-99a7-4a5f-bf5a-60a088d5dcfb"
         manifestPlaceholders["TapsellMediationAdmobAdapterSignature"] = "ca-app-pub-3940256099942544~3347511713"
     }
 
@@ -42,6 +44,12 @@ android {
             versionNameSuffix = "-gp"
         }
     }
+
+    sourceSets {
+        getByName("bazaar").java.srcDir("src/persian/java")
+        getByName("myket").java.srcDir("src/persian/java")
+    }
+
 
     buildTypes {
         release {
@@ -79,6 +87,9 @@ dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("androidx.activity:activity-compose:1.8.2")
+
+    "bazaarImplementation"("io.appmetrica.analytics:analytics:8.5.1")
+    "myketImplementation"("io.appmetrica.analytics:analytics:8.5.1")
     
     // Compose
     val composeBom = platform("androidx.compose:compose-bom:2023.10.01")
@@ -97,9 +108,9 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:22.6.0")
 
     // Tapsell Mediation SDK (for Persian / Bazaar market)
-    implementation("ir.tapsell:tapsell:1.3.0")
-    implementation("ir.tapsell.mediation.adapter:legacy:1.3.0")
-    implementation("ir.tapsell.mediation.adapter:admob:1.3.0")
+    implementation("ir.tapsell:tapsell:1.4.0-alpha04")
+    implementation("ir.tapsell.mediation.adapter:legacy:1.4.0-alpha04")
+    implementation("ir.tapsell.mediation.adapter:admob:1.4.0-alpha04")
 
     // Test dependencies
     testImplementation("junit:junit:4.13.2")

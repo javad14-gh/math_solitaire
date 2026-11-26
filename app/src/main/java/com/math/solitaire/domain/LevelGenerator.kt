@@ -5,6 +5,7 @@ import com.math.solitaire.data.model.LevelData
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.data.model.Word
 import com.math.solitaire.data.model.WordDatabase
+import kotlinx.serialization.internal.throwMissingFieldException
 import kotlin.random.Random
 
 /**
@@ -26,7 +27,8 @@ class LevelGenerator {
     fun generateLevel(
         database: WordDatabase,
         levelNumber: Int,
-        lastUsedCategoryIds: Set<String> = emptySet()
+        lastUsedCategoryIds: Set<String> = emptySet(),
+        isPersian: Boolean = false
     ): LevelData {
         val difficultyLevel = getDifficultyForLevel(levelNumber)
 
@@ -146,7 +148,7 @@ class LevelGenerator {
                     targetCategories = categories,
                     targetWords = words,
                     initialTableau = tableaus,
-                    initialStock = stock
+                    initialStock = stock,
                 )
             }
             attempts++
@@ -387,7 +389,7 @@ class LevelGenerator {
             }
         }
         val stock = if (idx < shuffled.size) shuffled.drop(idx) else emptyList()
-        return LevelData(levelNumber, difficultyLevel, categories, words, tableaus, stock)
+        return LevelData(levelNumber, difficultyLevel, categories, words, tableaus, stock, isFallback = true)
     }
 
     // ─── Solvability Simulation (DFS) ────────────────────────────────────────
@@ -569,16 +571,21 @@ class LevelGenerator {
 
         // 5. Draw from stock
         if (stock.isNotEmpty()) {
-            val ns = stock.toMutableList()
-            val drawn = ns.removeAt(ns.size - 1)
-            val nw = waste.toMutableList().also { it.add(drawn.copy(isFaceUp = true)) }
-            if (solveDfs(tableaus, ns, nw, activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) return true
+            val nextStock = stock.toMutableList()
+            val drawn = nextStock.removeAt(0)
+            val nextWaste = waste.toMutableList()
+            nextWaste.add(drawn.copy(isFaceUp = true))
+            if (solveDfs(tableaus, nextStock, nextWaste, activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) {
+                return true
+            }
         }
 
         // 6. Recycle waste
         if (stock.isEmpty() && waste.isNotEmpty()) {
-            val ns = waste.reversed().map { it.copy(isFaceUp = false) }
-            if (solveDfs(tableaus, ns, emptyList(), activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) return true
+            val nextStock = waste.map { it.copy(isFaceUp = false) }
+            if (solveDfs(tableaus, nextStock, emptyList(), activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) {
+                return true
+            }
         }
 
         return false

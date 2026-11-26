@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import com.math.solitaire.presentation.viewmodel.GameViewModel
 
 object LocaleHelper {
 
@@ -80,7 +81,7 @@ object LocaleHelper {
         if (isPersian) "فروشگاه و جوایز" else "STORE & REWARDS"
 
     fun removeAdsTitle(isPersian: Boolean): String =
-        if (isPersian) "حذف تبلیغات" else "REMOVE ADS"
+        if (isPersian) "حذف دائمی تبلیغات" else "REMOVE ADS"
 
     fun removeAdsDesc(isPersian: Boolean): String =
         if (isPersian) "حذف دائمی تمام تبلیغات درون بازی!\u200F" else "Permanently remove all ads from the game!"
@@ -126,6 +127,13 @@ object LocaleHelper {
     fun outOfMovesPrompt(isPersian: Boolean): String =
         if (isPersian) "آیا می‌خواهید با ۷۵ سکه، ۵ حرکت دیگر دریافت کنید؟\u200F" else "Spend 75 Coins to get 5 extra moves?"
 
+    fun restartHourlyPrompt(isPersian: Boolean): String =
+        if (isPersian) "ریست رایگان ساعتی‌ات آماده‌ست! بعد از استفاده باید یک ساعت صبر کنی یا سکه بدی یا ویدیو ببینی."
+        else "Your hourly free restart is ready! After using it you'll need to wait 1 hour or use coins/a video."
+
+    fun restartNextFreeIn(time: String, isPersian: Boolean): String =
+        if (isPersian) "ریست رایگان بعدی: ${formatNumber(time, true)}" else "Next free restart: $time"
+
     fun giveUp(isPersian: Boolean): String =
         if (isPersian) "انصراف" else "Give Up"
 
@@ -157,13 +165,13 @@ object LocaleHelper {
         if (isPersian) "فرصت‌های شما در مرحله ${formatNumber(level, true)} به پایان رسید.\u200F" else "You ran out of moves on level $level."
 
     fun continueForCoins(isPersian: Boolean): String =
-        if (isPersian) "ادامه بازی (+۱۵ فرصت)" else "Continue (+15 Moves)"
+        if (isPersian) "ادامه بازی (+${formatNumber(GameViewModel.EXTRA_MOVES_FOR_COINS,true)} فرصت)" else "Continue (+${GameViewModel.EXTRA_MOVES_FOR_COINS} Moves)"
 
     fun dailyRewardTitle(isPersian: Boolean): String =
         if (isPersian) "جایزه ورود روزانه" else "Daily Reward"
 
     fun dailyRewardSubtitle(cycle: Int, day: Int, isPersian: Boolean): String =
-        if (isPersian) "دوره ${formatNumber(cycle, true)} • روز ${formatNumber(day, true)} از ۳۰" else "Cycle $cycle • Day $day of 30"
+        if (isPersian) "دوره ${formatNumber(cycle, true)} • روز ${formatNumber(day, true)} از ۷" else "Cycle $cycle • Day $day / 7"
 
     fun claim(isPersian: Boolean): String =
         if (isPersian) "دریافت هدیه" else "Claim"
@@ -192,6 +200,18 @@ object LocaleHelper {
     fun restartDialogTitle(isPersian: Boolean): String =
         if (isPersian) "شروع مجدد مرحله" else "Restart Level"
 
+    fun restartFreeTitle(isPersian: Boolean): String =
+        if (isPersian) "شروع مجدد مرحله" else "Seviyeyi Yeniden Başlat"
+
+    fun restartFreePrompt(isPersian: Boolean): String =
+        if (isPersian) "اولین شروع مجدد در هر مرحله رایگان است. دفعات بعد باید سکه بپردازی یا ویدیو ببینی."
+        else "Her seviyede ilk yeniden başlatma ücretsizdir. Sonrakiler için altın ödemeniz veya video izlemeniz gerekir."
+
+    fun restartFreeBtn(isPersian: Boolean): String =
+        if (isPersian) "شروع مجدد" else "Yeniden Başlat"
+
+    fun continueBtn(isPersian: Boolean): String =
+        if (isPersian) "برگشت به بازی" else "Oyuna Devam Et"
     fun restartDialogPrompt(isPersian: Boolean): String =
         if (isPersian) "شروع مجدد اول رایگان بود! برای شروع دوباره این مرحله یکی از روش‌های زیر را انتخاب کنید:" else "First restart was free! Choose an option to restart this level:"
 

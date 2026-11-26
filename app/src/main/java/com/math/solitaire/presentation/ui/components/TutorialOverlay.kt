@@ -1,285 +1,159 @@
 package com.math.solitaire.presentation.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.*
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.math.solitaire.presentation.util.GameSettingsManager
+import com.math.solitaire.presentation.util.LocaleHelper
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
+import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.viewmodel.TutorialType
 
+/**
+ * Popup shown when a booster (undo / hint / joker) is unlocked.
+ * Same visual structure as the other popups: dark frame, header, light tray.
+ */
 @Composable
 fun BoosterUnlockDialog(
     tutorialType: TutorialType,
     isPersian: Boolean,
     fontFamily: FontFamily,
+    giftCount: Int = 1,
     onDismiss: () -> Unit
 ) {
+    if (tutorialType == TutorialType.LEVEL_1_GUIDE ||
+        tutorialType == TutorialType.LEVEL_2_GUIDE) return
+
+    val context = LocalContext.current
+
     val title = when (tutorialType) {
-        TutorialType.UNDO_UNLOCK -> if (isPersian) "قابلیت بازگشت باز شد! 🎉" else "Undo Booster Unlocked! 🎉"
-        TutorialType.HINT_UNLOCK -> if (isPersian) "راهنما در مراحل سخت! 💡" else "Hint Booster Unlocked! 💡"
-        TutorialType.JOKER_UNLOCK -> if (isPersian) "برگ برنده: کارت جوکر! 🃏" else "Joker Card Unlocked! 🃏"
-        else -> ""
+        TutorialType.UNDO_UNLOCK ->
+            if (isPersian) "قابلیت بازگشت باز شد!" else "Undo Unlocked!"
+        TutorialType.HINT_UNLOCK ->
+            if (isPersian) "راهنما باز شد!" else "Hint Unlocked!"
+        else ->
+            if (isPersian) "کارت جوکر باز شد!" else "Joker Unlocked!"
     }
-
     val description = when (tutorialType) {
-        TutorialType.UNDO_UNLOCK -> if (isPersian) {
-            "از این پس می‌توانید آخرین حرکت خود را برگردانید.\nبرای شروع، ۱ استفاده کاملاً رایگان هدیه به شما! 🎁"
-        } else {
-            "You can now undo your last move.\nEnjoy 1 free use to get started! 🎁"
-        }
-        TutorialType.HINT_UNLOCK -> if (isPersian) {
-            "به مراحل سخت بازی رسیدید! دکمه راهنما بهترین حرکت ممکن را به شما نشان می‌دهد.\n۱ راهنمای رایگان هدیه شما! 🎁"
-        } else {
-            "You reached challenging levels! Hint shows you the best available move.\nEnjoy 1 free Hint! 🎁"
-        }
-        TutorialType.JOKER_UNLOCK -> if (isPersian) {
-            "مرحله خیلی سخت! کارت جوکر روی هر عدد هدفی می‌نشیند و راه را باز می‌کند.\n۱ کارت جوکر رایگان هدیه شما! 🎁"
-        } else {
-            "Very Hard level! Joker card matches any target number and clears blocked cards.\nEnjoy 1 free Joker! 🎁"
-        }
-        else -> ""
+        TutorialType.UNDO_UNLOCK ->
+            if (isPersian) "حرکت اشتباه زدی؟ دکمه‌ی بازگشت آخرین حرکتت را برمی‌گرداند."
+            else "Made a wrong move? The Undo button takes back your last move."
+        TutorialType.HINT_UNLOCK ->
+            if (isPersian) "گیر کردی؟ دکمه‌ی راهنما بهترین حرکت ممکن را نشانت می‌دهد."
+            else "Stuck? The Hint button shows you the best move."
+        else ->
+            if (isPersian) "جوکر روی هر عدد هدفی می‌نشیند و راه بسته را باز می‌کند."
+            else "Joker matches any target number and clears blocked cards."
     }
+    val giftText = if (isPersian)
+        "🎁 ${LocaleHelper.formatNumber(giftCount, true)} بار استفاده‌ی رایگان"
+    else "🎁 $giftCount Free Uses"
 
-    val buttonText = if (isPersian) "متوجه شدم و دریافت هدیه 🎁" else "Got It & Claim Gift 🎁"
+    val pulse = rememberInfiniteTransition(label = "boosterPulse")
+    val pulseScale by pulse.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.05f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "boosterPulseScale"
+    )
 
-    // Backdrop with Dark Blur feeling
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.75f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) { /* Block outside clicks */ },
-        contentAlignment = Alignment.Center
+    PopupFrame(
+        title = title,
+        onDismiss = onDismiss,
+        titleSize = if (isPersian) 24.sp else 22.sp
     ) {
-        val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-        val pulseScale by infiniteTransition.animateFloat(
-            initialValue = 0.96f,
-            targetValue = 1.04f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "pulse"
+        Box(
+            modifier = Modifier
+                .scale(pulseScale)
+                .size(84.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            when (tutorialType) {
+                TutorialType.UNDO_UNLOCK -> UndoIcon(size = 84.dp)
+                TutorialType.HINT_UNLOCK -> HintIcon(size = 84.dp)
+                else -> JokerIcon(size = 84.dp)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+        Text(
+            text = description,
+            color = DarkMain,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = fontFamily,
+            textAlign = TextAlign.Center,
+            lineHeight = 22.sp
         )
 
-        Column(
+        Spacer(modifier = Modifier.height(18.dp))
+
+
+
+
+
+        CandyButton(
+            onClick = {
+                GameSettingsManager.playButtonClickSound(context)
+                onDismiss()
+            },
             modifier = Modifier
-                .padding(horizontal = 28.dp)
-                .fillMaxWidth()
-                .shadow(24.dp, RoundedCornerShape(26.dp))
-                .clip(RoundedCornerShape(26.dp))
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color(0xFF1E293B), Color(0xFF0F172A))
-                    )
-                )
-                .border(
-                    2.dp,
-                    Brush.linearGradient(
-                        colors = listOf(Color(0xFFFFD700), Color(0xFFF59E0B), Color(0xFFD97706))
-                    ),
-                    RoundedCornerShape(26.dp)
-                )
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth(0.62f)
+                .heightIn(min = 60.dp),
+            corner = 16.dp,
+            elevation = 10.dp
         ) {
-            // Icon in glowing pulsating circle
-            Box(
-                modifier = Modifier
-                    .scale(pulseScale)
-                    .size(80.dp)
-                    .shadow(12.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(Color(0xFFFFD700), Color(0xFFD97706))
-                        )
-                    )
-                    .border(2.dp, Color.White, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                when (tutorialType) {
-                    TutorialType.UNDO_UNLOCK -> UndoIcon(size = 46.dp)
-                    TutorialType.HINT_UNLOCK -> HintIcon(size = 46.dp)
-                    TutorialType.JOKER_UNLOCK -> JokerIcon(size = 46.dp)
-                    else -> {}
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Title
-            Text(
-                text = title,
-                fontSize = 21.sp,
+            OutlinedText(
+                text = giftText,
+                textColor = Color.White,
+                outlineColor = DarkMain,
+                outlineWidth = 6f,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Black,
-                color = Color(0xFFFFD700),
-                fontFamily = fontFamily,
-                textAlign = TextAlign.Center
+                shadowColor = DarkMain.copy(alpha = 0.6f),
+                shadowOffsetY = 3f
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Badge Free Gift
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF10B981).copy(alpha = 0.2f))
-                    .border(1.dp, Color(0xFF10B981), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = if (isPersian) "🎁 ۱ بار استفاده رایگان" else "🎁 1 Kullanım Ücretsiz",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF34D399),
-                    fontFamily = fontFamily
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Description
-            Text(
-                text = description,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color(0xFFE2E8F0),
-                fontFamily = fontFamily,
-                textAlign = TextAlign.Center,
-                lineHeight = 22.sp
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Action Button
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .shadow(8.dp, RoundedCornerShape(16.dp))
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(Color(0xFFFFD700), Color(0xFFF59E0B))
-                        )
-                    )
-                    .clickable { onDismiss() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = buttonText,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color(0xFF0F172A),
-                    fontFamily = fontFamily
-                )
-            }
         }
     }
 }
-
+@Preview(
+    showBackground = true,
+    backgroundColor = 0xFF303030,
+    widthDp = 400,
+    heightDp = 800
+)
 @Composable
-fun Level1InteractiveBanner(
-    step: Int,
-    isPersian: Boolean,
-    fontFamily: FontFamily,
-    onSkip: () -> Unit
-) {
-    val message = when (step) {
-        0 -> if (isPersian) {
-            "👑 کارت عدد هدف را بکشید و در یکی از جایگاه‌های خالی بالا بگذارید"
-        } else {
-            "👑 Drag the target number card to an empty slot above"
-        }
-        1 -> if (isPersian) {
-            "✨ عالی! حالا کارت‌های معادل این عدد را روی آن قرار دهید"
-        } else {
-            "✨ Great! Now place cards that equal this number on it"
-        }
-        else -> if (isPersian) {
-            "🃏 اگر حرکتی ندارید، از دسته کارت‌های سمت راست کارت بکشید"
-        } else {
-            "🃏 If you have no moves, draw from the stock pile"
-        }
-    }
-
-    val skipText = if (isPersian) "رد کردن آموزش" else "Skip"
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .shadow(12.dp, RoundedCornerShape(18.dp))
-            .clip(RoundedCornerShape(18.dp))
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0F172A).copy(alpha = 0.95f),
-                        Color(0xFF1E293B).copy(alpha = 0.95f)
-                    )
-                )
-            )
-            .border(
-                1.5.dp,
-                Brush.horizontalGradient(
-                    listOf(Color(0xFFFFD700), Color(0xFF38BDF8), Color(0xFFFFD700))
-                ),
-                RoundedCornerShape(18.dp)
-            )
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = message,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFFF8FAFC),
-                fontFamily = fontFamily,
-                modifier = Modifier.weight(1f),
-                lineHeight = 19.sp
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Text(
-                text = skipText,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color(0xFF94A3B8),
-                fontFamily = fontFamily,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onSkip() }
-                    .padding(horizontal = 6.dp, vertical = 4.dp)
-            )
-        }
-    }
+private fun BoosterUnlockDialogPreview() {
+    BoosterUnlockDialog(
+        onDismiss = {},
+        tutorialType = TutorialType.UNDO_UNLOCK,
+        isPersian = true,
+        fontFamily = rememberNunitoFont()
+    )
 }
