@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.math.solitaire"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.math.solitaire"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
 
@@ -73,12 +73,7 @@ android {
     }
 }
 
-configurations.all {
-    resolutionStrategy {
-        force("androidx.work:work-runtime:2.9.1")
-        force("androidx.work:work-runtime-ktx:2.9.1")
-    }
-}
+
 
 dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
