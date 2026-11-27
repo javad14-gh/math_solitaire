@@ -10,7 +10,6 @@ import com.math.solitaire.data.model.FoundationSlot
 import com.math.solitaire.data.model.LevelData
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.data.model.Word
-import com.math.solitaire.data.repository.WordRepository
 import com.math.solitaire.domain.LevelGenerator
 import com.math.solitaire.data.model.SavedGameSession
 import kotlinx.serialization.json.Json
@@ -216,7 +215,7 @@ class GameViewModel : ViewModel() {
             adManager.showInterstitial(activity) {
                 levelsSinceLastAd = 0
                 val prefs = activity.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
-                prefs.edit().putInt("levels_since_last_ad", 0).apply()
+                .edit().putInt("levels_since_last_ad", 0).apply()
 
                 viewModelScope.launch {
                     loadLevelData(currentLvl, activity, minDisplayTimeMs = 600L)
@@ -242,10 +241,8 @@ class GameViewModel : ViewModel() {
         } else {
             emptySet()
         }
-        val isPersianLang = LocaleHelper.isPersian(context)
         val generated = withContext(Dispatchers.Default) {
             levelGenerator.generateLevel(
-                database = com.math.solitaire.data.model.WordDatabase(emptyList(), emptyList()),
                 levelNumber = levelNum,
                 lastUsedCategoryIds = lastCategoryIds
             )
@@ -439,8 +436,6 @@ class GameViewModel : ViewModel() {
         if (slotIdx == -1) return false
         
         val activeSlot = updatedSlots[slotIdx]
-        val currentLvl = _uiState.value.levelNumber
-        val isReplay = _uiState.value.completedLevels.contains(currentLvl)
 
         var tempActiveCategory = activeSlot.activeCategory
         val tempMatchedWords = activeSlot.matchedWords.toMutableList()

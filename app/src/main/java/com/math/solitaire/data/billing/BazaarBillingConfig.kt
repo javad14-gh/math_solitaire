@@ -9,7 +9,7 @@ object BazaarBillingConfig {
      * Cafe Bazaar RSA Public Key for verifying purchase signatures.
      */
     const val BAZAAR_RSA_PUBLIC_KEY: String =
-        "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDC0Q7dm9gEUwmnbF2EwC2vJBtlWFMCsZxYL+Q7bzolufIIh6UlLsDot7Dlopd7AizBV2Ku5MygqHJ2SwvE8cTY8nSic8V23pY0kpcqq2PJpcQBjRkvdC8NQB1vJ8//dWpxwrUjmje93tUbrp8SaDWtKwI8Pda/pgzCr4sjTLjgbO9QCCRWOl+37KDYD7ZIYQb9eaeZquMLi1w+hiIszWYwL1bfhaY91PrN3x79tocCAwEAAQ=="
+        "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDIv8w4tjWKnF9EokQ9lKL3HrvKM5Mtu2FilvrRRMlcHlUvCIylFHlXmFNztGgIlE+sLcyDlIX+ZtV4MjlUuBzmecIcvm6bktzNLMI+pweQ2IeAVeB3t/pNX5qQDOMVQriAVv+6Ur6LT5lsZztaSOacNc+MK9ptu2hdjh0wn6HQFzt9JimVfLwun+aZAEOZkhsOJWuS7Q6PPe5MlsPddm4p3vkdl0snUNSBubt9nFcCAwEAAQ=="
 
     // Product SKUs (شناسه محصولات برای تعریف در پیشخان بازار)
     const val SKU_REMOVE_ADS = "remove_ads"

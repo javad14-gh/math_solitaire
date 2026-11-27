@@ -1,7 +1,6 @@
 package com.math.solitaire.presentation.ui.screens
 
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -32,7 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.math.solitaire.presentation.ui.components.OutlinedText
-import com.math.solitaire.presentation.ui.components.rememberNunitoFont
 import com.math.solitaire.presentation.util.LocaleHelper
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -89,27 +87,10 @@ fun LevelLoadingScreen(
     }
     val progressFraction = progressAnim.value
 
-    // Shimmer sweep across progress bar
-    val shimmerOffset by infiniteTransition.animateFloat(
-        initialValue = -300f,
-        targetValue = 600f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "ShimmerSweep"
-    )
-
     val title = if (levelNumber > 0) {
         LocaleHelper.levelTitle(levelNumber, isPersian)
     } else {
-        if (isPersian) "سولیتر ریاضی" else "Math Solitaire"
-    }
-
-    val subtitle = if (isPersian) {
-        "در حال چیدمان و بر زدن کارت‌ها..."
-    } else {
-        "Dealing and shuffling cards..."
+        if (isPersian) "پاسور ریاضی" else "Math Solitaire"
     }
 
     Box(

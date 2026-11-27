@@ -6,7 +6,7 @@ import io.appmetrica.analytics.AppMetrica
 import io.appmetrica.analytics.AppMetricaConfig
 
 object PlatformAnalytics {
-    private const val API_KEY = "YOUR_APPMETRICA_API_KEY" // TODO(math): create a new app in AppMetrica; invalid key => analytics stays off
+    private const val API_KEY = "c95745b0-5440-4550-a4d3-8bda80b39a27"
 
     fun create(app: Application): AnalyticsTracker {
         val config = AppMetricaConfig.newConfigBuilder(API_KEY)

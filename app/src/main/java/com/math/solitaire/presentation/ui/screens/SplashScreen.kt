@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -13,7 +12,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -34,22 +32,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.math.solitaire.R
-import com.math.solitaire.presentation.ui.components.rememberNunitoFont
-import com.math.solitaire.presentation.util.LocaleHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
 fun SplashScreen(
     modifier: Modifier = Modifier,
-    isPersian: Boolean = LocaleHelper.isPersian(LocalContext.current),
     onSplashFinished: () -> Unit
 ) {
-    val nunitoFont = rememberNunitoFont()
 
     // Phase 1: Studio Splash animatables
     val studioLogoAlpha = remember { Animatable(0f) }
@@ -57,8 +50,6 @@ fun SplashScreen(
     val studioShimmerProgress = remember { Animatable(0f) }
 
     // Phase 2: Game Loading animatables
-    val gameLoadingAlpha = remember { Animatable(0f) }
-    val gameProgress = remember { Animatable(0.04f) }
 
     // Global fade out into Main Menu
     val screenAlpha = remember { Animatable(1f) }

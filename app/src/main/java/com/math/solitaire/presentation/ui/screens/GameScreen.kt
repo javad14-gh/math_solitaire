@@ -70,6 +70,7 @@ import com.math.solitaire.data.model.LevelData
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.presentation.ui.components.CategoryDropZone
 import com.math.solitaire.presentation.ui.components.OutlinedText
+import com.math.solitaire.presentation.ui.components.StackRole
 import com.math.solitaire.presentation.ui.components.rememberNunitoFont
 import com.math.solitaire.presentation.ui.components.WordCard
 import com.math.solitaire.presentation.ui.components.MessageType
@@ -1051,6 +1052,12 @@ fun GameScreen(
                                         isShaking = shakingCardId == card.id,
                                         isShattering = shatteringJokerId == card.id,
                                         isHinted = isCardHinted,
+                                        stackRole = when {
+                                            !card.isFaceUp || card.isCategory -> StackRole.NONE
+                                            rowIdx < colList.size - 1 && colList[rowIdx + 1].isFaceUp -> StackRole.COVERED
+                                            rowIdx > 0 && colList[rowIdx - 1].isFaceUp -> StackRole.TOP
+                                            else -> StackRole.NONE
+                                        },
                                         isDragged = isDragged,
                                         dragZIndex = if (dragGroupIdx >= 0) dragGroupIdx.toFloat() else 0f,
                                         dragOffsetProvider = { dragOffset },

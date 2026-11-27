@@ -21,8 +21,8 @@ android {
         }
 
         // TODO(math): replace with THIS app's own Tapsell key (currently the word game's key)
-        manifestPlaceholders["TapsellMediationAppKey"] = "jqfpqlgflojgicbkqnidhnmppgppjeoqedirholtnaffhkclhoaffepsaphecmrtmhtjnl"
-        //manifestPlaceholders["TapsellMediationAppKey"] = "76798342-99a7-4a5f-bf5a-60a088d5dcfb"
+        manifestPlaceholders["TapsellMediationAppKey"] = "riksrqdjkdsaphnlgmhkdrpmlrbcsopntgcnhadlrhfbfcnfakbjaeppscboelltkefril"
+
         manifestPlaceholders["TapsellMediationAdmobAdapterSignature"] = "ca-app-pub-3940256099942544~3347511713"
     }
 
@@ -54,6 +54,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

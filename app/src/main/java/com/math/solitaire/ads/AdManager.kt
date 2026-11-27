@@ -29,7 +29,6 @@ class AdManager private constructor() {
         const val TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
 
         // Tapsell IDs (For Cafe Bazaar / Persian build)
-        // TODO(math): replace the app key and all 3 zone IDs with this app's own (currently the word game's)
         const val TAPSELL_APP_KEY = "riksrqdjkdsaphnlgmhkdrpmlrbcsopntgcnhadlrhfbfcnfakbjaeppscboelltkefril"
         const val TAPSELL_BANNER_ZONE_ID = "6b08adb9e024b54f7fc98ff4"
         const val TAPSELL_INTERSTITIAL_ZONE_ID = "6b08adfe2eaa027b37d5d1dc"

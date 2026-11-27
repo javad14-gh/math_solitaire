@@ -4,8 +4,6 @@ import com.math.solitaire.data.model.Category
 import com.math.solitaire.data.model.LevelData
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.data.model.Word
-import com.math.solitaire.data.model.WordDatabase
-import kotlinx.serialization.internal.throwMissingFieldException
 import kotlin.random.Random
 
 /**
@@ -25,10 +23,8 @@ class LevelGenerator {
     // ─── Public API ─────────────────────────────────────────────────────────
 
     fun generateLevel(
-        database: WordDatabase,
         levelNumber: Int,
         lastUsedCategoryIds: Set<String> = emptySet(),
-        isPersian: Boolean = false
     ): LevelData {
         if (levelNumber == 1) return buildTutorialLevel1()
         if (levelNumber == 2) return buildTutorialLevel2()
@@ -447,7 +443,7 @@ class LevelGenerator {
         }
         val cards = mutableListOf<SolitaireCard>()
         categories.forEach { cat ->
-            cards.add(SolitaireCard("cat_${cat.id}", cat.name, cat.id, true, false, category = cat))
+            cards.add(SolitaireCard("cat_${cat.id}", cat.name, cat.id,true, false, category = cat))
         }
         words.forEach { w ->
             cards.add(SolitaireCard("word_${w.id}", w.wordText, w.categoryId, false, false, word = w))
