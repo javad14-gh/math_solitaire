@@ -90,7 +90,7 @@ class LevelGenerator {
 
             val words = mutableListOf<Word>()
             for (cat in categories) {
-                val expressions = generateExpressions(cat.targetNumber, wordsPerCategory, difficultyLevel, random)
+                val expressions = generateExpressions(cat.targetNumber, wordsPerCategory, difficultyLevel,levelNumber, random)
                 expressions.forEachIndexed { idx, expr ->
                     words.add(
                         Word(
@@ -262,10 +262,11 @@ class LevelGenerator {
         target: Int,
         count: Int,
         difficulty: String,
+        levelNumber: Int,
         random: Random
     ): List<String> {
         val results = mutableSetOf<String>()
-        val candidates = buildCandidates(target, difficulty)
+        val candidates = buildCandidates(target, difficulty, levelNumber)
         val shuffled = candidates.shuffled(random)
 
         for (expr in shuffled) {
@@ -294,7 +295,7 @@ class LevelGenerator {
         return results.take(count)
     }
 
-    private fun buildCandidates(target: Int, difficulty: String): List<String> {
+    private fun buildCandidates(target: Int, difficulty: String, levelNumber: Int): List<String> {
         val list = mutableListOf<String>()
 
         // 1. Two-term Addition: a + b = target with a <= b (avoids commutative duplicates)
@@ -328,7 +329,7 @@ class LevelGenerator {
         }
 
         // 4. Multiplication: a × b = target with 2 <= a <= b
-        if (difficulty in listOf("Medium", "Hard", "VeryHard")) {
+        if (difficulty in listOf("Medium", "Hard", "VeryHard") && levelNumber >= 30) {
             for (a in 2..12) {
                 if (target % a == 0) {
                     val b = target / a
@@ -340,7 +341,7 @@ class LevelGenerator {
         }
 
         // 5. Division: a ÷ b = target
-        if (difficulty in listOf("Hard", "VeryHard")) {
+        if (difficulty in listOf("Hard", "VeryHard") && levelNumber >= 40) {
             for (b in 2..12) {
                 val a = target * b
                 if (a <= 144) list.add("$a ÷ $b")
@@ -349,7 +350,7 @@ class LevelGenerator {
 
         // 6. Powers & Roots
         // Perfect Square: a² = target
-        if (difficulty in listOf("Medium", "Hard", "VeryHard")) {
+        if (difficulty in listOf("Medium", "Hard", "VeryHard") && levelNumber >= 70) {
             for (root in 2..12) {
                 if (root * root == target) {
                     list.add("${root}²")
@@ -370,7 +371,7 @@ class LevelGenerator {
         }
 
         // 7. Compound with Parentheses: (a + b) × c = target or (a − b) × c = target
-        if (difficulty in listOf("Hard", "VeryHard")) {
+        if (difficulty in listOf("Hard", "VeryHard") && levelNumber >= 60) {
             for (c in 2..6) {
                 if (target % c == 0) {
                     val sumOrDiff = target / c
@@ -479,7 +480,7 @@ class LevelGenerator {
         }
         val words = mutableListOf<Word>()
         for (cat in categories) {
-            val expressions = generateExpressions(cat.targetNumber, wordsPerCategory, difficultyLevel, random)
+            val expressions = generateExpressions(cat.targetNumber, wordsPerCategory, difficultyLevel, levelNumber, random)
             expressions.forEachIndexed { idx, expr ->
                 words.add(Word("${cat.id}_$idx", cat.id, expr, difficultyLevel, expr))
             }
