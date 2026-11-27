@@ -439,12 +439,13 @@ fun WordCard(
                     }
 
                     if (stackRole == StackRole.COVERED && resultValue != null) {
-                        CompactResultRow(
-                            tokens = card.text.trim().split("\\s+".toRegex()),
-                            result = resultValue,
-                            fontFamily = nunitoFont
-                        )
-                    } else Column(
+//                        CompactResultRow(
+//                            tokens = card.text.trim().split("\\s+".toRegex()),
+//                            result = resultValue,
+//                            fontFamily = nunitoFont
+//                        )
+                    } else
+                        Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                     ) {
@@ -672,65 +673,65 @@ fun WordCard(
     }
 }
 
-/** One-line "a + b = r" used for cards that are partly covered by the next card in a stack. */
-@Composable
-private fun CompactResultRow(
-    tokens: List<String>,
-    result: Int,
-    fontFamily: FontFamily
-) {
-    val shown = tokens.map {
-        when (it) {
-            "-" -> "−"
-            "*", "x", "X" -> "×"
-            "/" -> "÷"
-            else -> it
-        }
-    }
-    val chars = shown.sumOf { it.length } + result.toString().length + 1
-    val size = (104f / chars).coerceIn(9f, 14f).sp
-    val ltr = TextStyle(textDirection = TextDirection.Ltr)
-
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 6.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.Top
-    ) {
-        shown.forEach { t ->
-            Text(
-                text = t,
-                color = CardFaceText,
-                fontFamily = fontFamily,
-                fontSize = size,
-                fontWeight = FontWeight.Black,
-                maxLines = 1,
-                softWrap = false,
-                style = ltr,
-                modifier = Modifier.padding(horizontal = 1.dp)
-            )
-        }
-        Text(
-            text = "=",
-            color = CardBackBg,
-            fontFamily = fontFamily,
-            fontSize = size,
-            fontWeight = FontWeight.Black,
-            maxLines = 1,
-            softWrap = false,
-            style = ltr,
-            modifier = Modifier.padding(horizontal = 1.dp)
-        )
-        Text(
-            text = result.toString(),
-            color = CardBackBg,
-            fontFamily = fontFamily,
-            fontSize = size,
-            fontWeight = FontWeight.Black,
-            maxLines = 1,
-            softWrap = false,
-            style = ltr
-        )
-    }
-}
+///** One-line "a + b = r" used for cards that are partly covered by the next card in a stack. */
+//@Composable
+//private fun CompactResultRow(
+//    tokens: List<String>,
+//    result: Int,
+//    fontFamily: FontFamily
+//) {
+//    val shown = tokens.map {
+//        when (it) {
+//            "-" -> "−"
+//            "*", "x", "X" -> "×"
+//            "/" -> "÷"
+//            else -> it
+//        }
+//    }
+//    val chars = shown.sumOf { it.length } + result.toString().length + 1
+//    val size = (104f / chars).coerceIn(9f, 14f).sp
+//    val ltr = TextStyle(textDirection = TextDirection.Ltr)
+//
+//    Row(
+//        modifier = Modifier
+//            .fillMaxSize()
+//            .padding(top = 6.dp),
+//        horizontalArrangement = Arrangement.Center,
+//        verticalAlignment = Alignment.Top
+//    ) {
+//        shown.forEach { t ->
+//            Text(
+//                text = t,
+//                color = CardFaceText,
+//                fontFamily = fontFamily,
+//                fontSize = size,
+//                fontWeight = FontWeight.Black,
+//                maxLines = 1,
+//                softWrap = false,
+//                style = ltr,
+//                modifier = Modifier.padding(horizontal = 1.dp)
+//            )
+//        }
+//        Text(
+//            text = "=",
+//            color = CardBackBg,
+//            fontFamily = fontFamily,
+//            fontSize = size,
+//            fontWeight = FontWeight.Black,
+//            maxLines = 1,
+//            softWrap = false,
+//            style = ltr,
+//            modifier = Modifier.padding(horizontal = 1.dp)
+//        )
+//        Text(
+//            text = result.toString(),
+//            color = CardBackBg,
+//            fontFamily = fontFamily,
+//            fontSize = size,
+//            fontWeight = FontWeight.Black,
+//            maxLines = 1,
+//            softWrap = false,
+//            style = ltr
+//        )
+//    }
+//}

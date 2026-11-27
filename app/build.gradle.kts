@@ -20,7 +20,6 @@ android {
             useSupportLibrary = true
         }
 
-        // TODO(math): replace with THIS app's own Tapsell key (currently the word game's key)
         manifestPlaceholders["TapsellMediationAppKey"] = "riksrqdjkdsaphnlgmhkdrpmlrbcsopntgcnhadlrhfbfcnfakbjaeppscboelltkefril"
 
         manifestPlaceholders["TapsellMediationAdmobAdapterSignature"] = "ca-app-pub-3940256099942544~3347511713"

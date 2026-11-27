@@ -7,16 +7,26 @@ import com.math.solitaire.data.model.Word
 import kotlin.random.Random
 
 /**
- * Generates math solitaire levels algorithmically.
+ * Difficulty Progression:
+ * - Levels 1-3: Easy (Tutorial)
+ * - Levels 4-7: Gradual introduction of Medium difficulty
+ * - Levels 8-10: Hard to VeryHard
+ * - Levels 11-20: Mixed difficulty (Medium, Hard, VeryHard)
+ * - Levels 21+: Repeating 10-level cycle, mostly Hard and VeryHard with occasional Medium levels.
  *
- * Category  = a target number  (e.g. 12)
- * Word card = a math expression that equals it  (e.g. "6 × 2", "4 + 8", "15 − 3")
+ * Difficulty Factors:
+ * - Number of categories: 5 → 10
+ * - Words per category: 4 → 6
+ * - Tableau cards: 14 → 26
+ * - Target numbers: 6-24 → 144-225 as levels progress
  *
- * Difficulty progression:
- *   Easy   (levels  1-10) : Addition only,         targets 5-20,  operands 1-15
- *   Medium (levels 11-30) : Add + Subtract,        targets 5-50,  operands 1-40
- *   Hard   (levels 31-60) : Add + Sub + Multiply,  targets 2-100, mul tables 2-10
- *   VeryHard (levels 61+) : All four operations,   targets 2-144
+ * Math Operations:
+ * - Easy: Addition
+ * - Medium: Addition, Subtraction, Multiplication, Squares
+ * - Hard: All previous + Division, Square Roots, Cubes, Parentheses
+ * - VeryHard: All operations
+ *
+ * Each level is randomly generated and checked for solvability using DFS.
  */
 class LevelGenerator {
 
@@ -57,7 +67,7 @@ class LevelGenerator {
             val random = Random(seed)
 
             // 1. Generate target numbers for this level
-            val targets = generateTargets(difficultyLevel, numCategories, random, lastUsedCategoryIds)
+            val targets = generateTargets(levelNumber, numCategories, random, lastUsedCategoryIds)
 
             // 2. Build Category and Word objects
             val categories = targets.map { num ->
@@ -377,16 +387,17 @@ class LevelGenerator {
     // ─── Target Number Generator ─────────────────────────────────────────────
 
     private fun generateTargets(
-        difficulty: String,
+        levelNumber: Int,
         count: Int,
         random: Random,
         lastUsedIds: Set<String>
     ): List<Int> {
-        val range = when (difficulty) {
-            "Easy"     -> 6..24
-            "Medium"   -> 8..50
-            "Hard"     -> 8..100
-            else       -> 12..144
+        val range = when (levelNumber) {
+            in 1..20     -> 6..24
+            in 21..50    -> 8..50
+            in 51..80     -> 8..100
+            in 81..150       -> 12..144
+            else -> 144..225
         }
 
         val pool = range.toMutableList().shuffled(random).toMutableList()
@@ -406,10 +417,33 @@ class LevelGenerator {
     companion object {
         fun getDifficultyForLevel(levelNumber: Int): String {
             return when {
-                levelNumber <= 10  -> "Easy"
-                levelNumber <= 30  -> "Medium"
-                levelNumber <= 60  -> "Hard"
-                else               -> "VeryHard"
+                levelNumber <= 3 -> "Easy" // Tutorial / Warmup
+                levelNumber in 4..7 -> when (levelNumber) {
+                    4 -> "Easy"
+                    else -> "Medium"
+                }
+                levelNumber in 8..10 -> when (levelNumber) {
+                    8, 9 -> "Hard"
+                    else -> "VeryHard" // Level 10 milestone
+                }
+                levelNumber in 11..20 -> {
+                    val cycle = (levelNumber - 11) % 10
+                    // 11:Orta, 12:Orta, 13:Zor, 14:Orta, 15:Zor, 16:Zor, 17:Zor, 18:Orta, 19:Zor, 20:CokZor
+                    when (cycle) {
+                        0, 1, 3, 7 -> "Medium"
+                        9 -> "VeryHard"
+                        else -> "Hard"
+                    }
+                }
+                else -> {
+                    // Levels 21+: Endgame challenge (mostly Zor and CokZor with occasional Orta breather)
+                    val cycle = (levelNumber - 21) % 10
+                    when (cycle) {
+                        0, 4 -> "Medium"
+                        2, 5, 7 -> "Hard"
+                        else -> "VeryHard"
+                    }
+                }
             }
         }
     }
@@ -430,7 +464,7 @@ class LevelGenerator {
         steppedCounts: List<Int>
     ): LevelData {
         val random = Random(levelNumber.toLong() * 0x5DEECE66DL)
-        val targets = generateTargets(difficultyLevel, numCategories, random, emptySet())
+        val targets = generateTargets(levelNumber, numCategories, random, emptySet())
         val categories = targets.map { num ->
             Category(id = "cat_$num", name = formatNumber(num), difficulty = difficultyLevel, targetNumber = num)
         }
