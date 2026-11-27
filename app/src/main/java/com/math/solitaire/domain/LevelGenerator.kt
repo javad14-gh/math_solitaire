@@ -30,6 +30,8 @@ class LevelGenerator {
         lastUsedCategoryIds: Set<String> = emptySet(),
         isPersian: Boolean = false
     ): LevelData {
+        if (levelNumber == 1) return buildTutorialLevel1()
+        if (levelNumber == 2) return buildTutorialLevel2()
         val difficultyLevel = getDifficultyForLevel(levelNumber)
 
         val numCategories = when (difficultyLevel) {
@@ -156,6 +158,83 @@ class LevelGenerator {
 
         // Fallback (non-verified but valid)
         return buildFallback(levelNumber, difficultyLevel, numCategories, wordsPerCategory, steppedCounts)
+    }
+
+
+    // ─── Hand-made tutorial levels (levels 1 and 2) ─────────────────────────
+
+    private class TutorialKit(prefix: String, targets: List<Int>, exprs: List<List<String>>) {
+        val cats = targets.mapIndexed { i, n ->
+            Category("${prefix}_cat_$i", n.toString(), "Easy", targetNumber = n)
+        }
+        val words = exprs.mapIndexed { ci, list ->
+            list.mapIndexed { wi, t -> Word("${prefix}_w_${ci}_$wi", cats[ci].id, t, "Easy") }
+        }
+
+        fun cat(i: Int, up: Boolean) =
+            SolitaireCard("cat_${cats[i].id}", cats[i].name, cats[i].id, true, up, category = cats[i])
+
+        fun word(c: Int, w: Int, up: Boolean) =
+            SolitaireCard("word_${words[c][w].id}", words[c][w].wordText, cats[c].id, false, up, word = words[c][w])
+    }
+
+    /** Level 1: 3 targets x 3 expressions (12 cards). Teaches: target card -> slot, expression -> slot, draw from deck. */
+    private fun buildTutorialLevel1(): LevelData {
+        val k = TutorialKit(
+            "tut",
+            targets = listOf(10, 8, 5),
+            exprs = listOf(
+                listOf("4 + 6", "12 \u2212 2", "7 + 3"),
+                listOf("5 + 3", "11 \u2212 3", "6 + 2"),
+                listOf("2 + 3", "9 \u2212 4", "1 + 4")
+            )
+        )
+        val tableau = listOf(
+            listOf(k.word(0, 0, false), k.cat(0, true)),
+            listOf(k.word(1, 1, false), k.word(0, 1, false), k.cat(1, true)),
+            listOf(k.cat(2, false), k.word(1, 0, true)),
+            listOf(k.word(2, 0, true))
+        )
+        val stock = listOf(k.word(0, 2, false), k.word(1, 2, false), k.word(2, 1, false), k.word(2, 2, false))
+        return LevelData(
+            levelNumber = 1,
+            difficulty = "Easy",
+            targetCategories = k.cats,
+            targetWords = k.words.flatten(),
+            initialTableau = tableau,
+            initialStock = stock
+        )
+    }
+
+    /** Level 2: teaches stacking on a same-target card, using an empty column, and deck -> column. */
+    private fun buildTutorialLevel2(): LevelData {
+        val k = TutorialKit(
+            "tut2",
+            targets = listOf(9, 7, 12),
+            exprs = listOf(
+                listOf("4 + 5", "12 \u2212 3", "6 + 3"),
+                listOf("3 + 4", "10 \u2212 3", "5 + 2"),
+                listOf("5 + 7", "15 \u2212 3", "8 + 4")
+            )
+        )
+        val tableau = listOf(
+            listOf(k.cat(1, false), k.word(0, 0, true)),
+            listOf(k.word(0, 1, true)),
+            listOf(k.word(1, 0, false), k.word(2, 0, true)),
+            listOf(k.word(1, 1, false), k.cat(0, true))
+        )
+        val stock = listOf(
+            k.word(2, 1, false), k.word(0, 2, false), k.word(1, 2, false),
+            k.word(2, 2, false), k.cat(2, false)
+        )
+        return LevelData(
+            levelNumber = 2,
+            difficulty = "Easy",
+            targetCategories = k.cats,
+            targetWords = k.words.flatten(),
+            initialTableau = tableau,
+            initialStock = stock
+        )
     }
 
     // ─── Math Expression Generator ───────────────────────────────────────────

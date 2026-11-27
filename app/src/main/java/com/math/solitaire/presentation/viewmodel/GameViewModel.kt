@@ -262,7 +262,11 @@ class GameViewModel : ViewModel() {
         val baseMoves = allWords.size + generated.targetCategories.size + generated.initialStock.size
         val bufferRatio = 0.20
         val bufferMoves = maxOf(2, (baseMoves * bufferRatio).toInt())
-        val calculatedMoves = baseMoves + bufferMoves
+        val calculatedMoves = when (levelNum) {
+            1 -> 25
+            2 -> 40
+            else -> baseMoves + bufferMoves
+        }
 
         val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
 
@@ -282,7 +286,9 @@ class GameViewModel : ViewModel() {
             activeTutorial = TutorialType.LEVEL_1_GUIDE
         }
         // Check Level 2 interactive guide
-        // Level-2 guide disabled in math: it relies on the hand-made word tutorial board (tut2_*)
+        if (levelNum == 2 && !prefs.getBoolean("tutorial_lvl2_completed", false)) {
+            activeTutorial = TutorialType.LEVEL_2_GUIDE
+        }
 
         // Check Undo tutorial (Level 2)
         if (levelNum >= 4 && !prefs.getBoolean("tutorial_undo_seen", false)) {
