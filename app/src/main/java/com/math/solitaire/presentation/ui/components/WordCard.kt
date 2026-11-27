@@ -439,11 +439,7 @@ fun WordCard(
                     }
 
                     if (stackRole == StackRole.COVERED && resultValue != null) {
-//                        CompactResultRow(
-//                            tokens = card.text.trim().split("\\s+".toRegex()),
-//                            result = resultValue,
-//                            fontFamily = nunitoFont
-//                        )
+
                     } else
                         Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

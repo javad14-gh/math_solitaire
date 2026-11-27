@@ -54,11 +54,20 @@ class LevelGenerator {
             else       -> 6
         }
 
-        val steppedCounts = when (difficultyLevel) {
-            "Easy"     -> listOf(2, 3, 4, 5)
-            "Medium"   -> listOf(3, 4, 5, 6)
-            "Hard"     -> listOf(4, 5, 6, 7)
-            else       -> listOf(5, 6, 7, 8)
+        val steppedCounts = if (levelNumber <= 50) {
+            when (difficultyLevel) {
+                "Easy" -> listOf(1, 2, 3, 4)
+                "Medium" -> listOf(2, 3, 4, 5)
+                "Hard" -> listOf(3, 4, 5, 6)
+                else -> listOf(4, 5, 6, 7)
+            }
+        } else {
+            when (difficultyLevel) {
+                "Easy" -> listOf(2, 3, 4, 5)
+                "Medium" -> listOf(3, 4, 5, 6)
+                "Hard" -> listOf(4, 5, 6, 7)
+                else -> listOf(5, 6, 7, 8)
+            }
         }
 
         var attempts = 0

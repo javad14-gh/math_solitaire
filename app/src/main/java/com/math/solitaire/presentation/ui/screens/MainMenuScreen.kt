@@ -242,8 +242,8 @@ fun MainMenuScreen(
                 ) {
                     val buttonShape = RoundedCornerShape(18.dp)
                     val buttonOutline = when (difficulty) {
-                        "Zor" -> Color(0xFFBD4900)
-                        "CokZor" -> MenuRedBack
+                        "Hard" -> Color(0xFFBD4900)
+                        "VeryHard" -> MenuRedBack
                         else -> Color(0xFF518F00)
                     }
 
@@ -257,14 +257,14 @@ fun MainMenuScreen(
                             .clip(inner)
                             .background(
                                 when (difficulty) {
-                                    "Zor" -> Brush.verticalGradient(
+                                    "Hard" -> Brush.verticalGradient(
                                         listOf(
                                             Color(0xFFFF914D),
                                             Color(0xFFFF6505)
                                         )
                                     )
 
-                                    "CokZor" -> MenuRedBrush
+                                    "VeryHard" -> MenuRedBrush
 
                                     else -> Brush.verticalGradient(
                                         listOf(
@@ -300,10 +300,10 @@ fun MainMenuScreen(
                     }
 
                     // Overlapping Difficulty Ribbon Banner (Shown ONLY for Zor and CokZor levels, enlarged size)
-                    if (difficulty == "Zor" || difficulty == "CokZor") {
+                    if (difficulty == "Hard" || difficulty == "VeryHard") {
                         val difficultyText = LocaleHelper.difficulty(difficulty, isPersian)
                         val ribbonColor =
-                            if (difficulty == "CokZor") Color(0xFFF00000) else Color(0xFFFF6505)
+                            if (difficulty == "VeryHard") Color(0xFFF00000) else Color(0xFFFF6505)
 
                         Box(
                             modifier = Modifier
