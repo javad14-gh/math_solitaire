@@ -96,7 +96,7 @@ fun CoinCounter(
                 .zIndex(2f),
             contentAlignment = Alignment.Center
         ) {
-            com.math.solitaire.presentation.ui.components.CoinIcon(size = 38.dp)
+            CoinIcon(size = 38.dp)
         }
     }
 }
