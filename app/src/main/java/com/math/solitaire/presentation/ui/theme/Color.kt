@@ -45,12 +45,12 @@ enum class ThemePreset(
     val c4: Color  // ۴. رنگ تاکیدی و طلایی‌ها (تاج، نوار بالا، کادر انتخابی)
 ) {
     CLASSIC(
-        id = "ociean_blue",
-        titlePersian = "آبی اقیانوس",
+        id = "classic",
+        titlePersian = "کلاسیک",
         titleTurkish = "Klasik",
-        c1 = Color(0xFFEBEEFF), // یاسی بسیار ملایم
-        c2 = Color(0xFF5271ff), // سرمه‌ای سلطنتی
-        c3 = Color(0xFF859BFF), // بنفش شاهانه
+        c1 = Color(0xFFEFF2FB), // یاسی بسیار ملایم
+        c2 = Color(0xFF213B82), // سرمه‌ای سلطنتی
+        c3 = Color(0xFF5D7DD5), // بنفش شاهانه
         c4 = Color(0xFFFFCB70)  // طلایی گرم
     ),
     rose_twilight(
@@ -72,8 +72,8 @@ enum class ThemePreset(
     c4 = Color(0xFFFFCB70)  // نارنجی-طلایی (تاکیدی)
     ),
     WARM_AMBER(
-        id = "classic",
-        titlePersian = "کلاسیک",
+        id = "WARM_AMBER",
+        titlePersian = "چوبی گرم",
         titleTurkish = "Sıcak Ahşap",
         c1 = Color(0xFFFDF4E3), // کرم چوبی دنج
         c2 = Color(0xFF5D2E16), // قهوه‌ای چرم شیک
@@ -86,7 +86,7 @@ enum class ThemePreset(
  * مدیر وضعیت تم بازی - تغییر آنی بدون نیاز به ری‌استارت
  */
 object GameThemeManager {
-    var currentTheme by mutableStateOf(ThemePreset.WARM_AMBER)
+    var currentTheme by mutableStateOf(ThemePreset.CLASSIC)
         private set
 
     fun setTheme(theme: ThemePreset, context: Context? = null) {
@@ -98,7 +98,7 @@ object GameThemeManager {
 
     fun init(context: Context) {
         val savedThemeId = GameSettingsManager.getSelectedTheme(context)
-        val theme = ThemePreset.values().find { it.id == savedThemeId } ?: ThemePreset.WARM_AMBER
+        val theme = ThemePreset.values().find { it.id == savedThemeId } ?: ThemePreset.CLASSIC
         currentTheme = theme
     }
 }
@@ -112,7 +112,8 @@ val maincolor4: Color get() = GameThemeManager.currentTheme.c4
 
 // --- ۱. پس‌زمینه‌های اصلی بازی ---
 val mainBg = Color(0xFFFFF6E6)
-val DarkMain = Color(0xFF734A2A)
+val DarkMain = Color(0xFF1C326E)
+    //old DarkMain Color(0xFF734A2A)
 val DarkBg = Color(0xFF5271ff)            // پس‌زمینه اصلی بازی (هماهنگ با هدر پاپ‌آپ‌ها)
 val GameTableBg: Color get() = maincolor1       // رنگ پس‌زمینه میز بازی (کاملاً یکدست و ساده)
 

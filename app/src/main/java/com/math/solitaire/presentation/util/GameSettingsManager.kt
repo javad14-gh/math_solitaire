@@ -331,7 +331,7 @@ object GameSettingsManager {
     private const val KEY_SELECTED_THEME = "key_selected_theme"
 
     fun getSelectedTheme(context: Context): String {
-        return getPrefs(context).getString(KEY_SELECTED_THEME, "WARM_AMBER") ?: "WARM_AMBER"
+        return getPrefs(context).getString(KEY_SELECTED_THEME, "CLASSIC") ?: "CLASSIC"
     }
 
     fun setSelectedTheme(context: Context, themeId: String) {

@@ -38,6 +38,7 @@ import androidx.compose.ui.res.painterResource
 import com.math.solitaire.R
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.clip
+import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.ui.theme.mainBg
 
 
@@ -121,7 +122,7 @@ fun LevelLoadingScreen(
             OutlinedText(
                 text = title,
                 textColor = Color.White,
-                outlineColor = Color(0xFF734A2A),
+                outlineColor = DarkMain,
                 outlineWidth = 15f,
                 fontSize = 36.sp,
                 fontWeight = FontWeight.Black,
