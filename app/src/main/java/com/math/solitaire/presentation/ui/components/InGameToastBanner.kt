@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.math.solitaire.presentation.ui.theme.MenuBtnOutline
 import com.math.solitaire.presentation.util.LocaleHelper
 import com.math.solitaire.presentation.util.rememberAppFont
 

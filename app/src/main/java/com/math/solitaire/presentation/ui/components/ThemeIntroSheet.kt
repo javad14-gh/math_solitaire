@@ -41,11 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.math.solitaire.presentation.ui.theme.DarkBg
 import com.math.solitaire.presentation.ui.theme.DarkMain
-import com.math.solitaire.presentation.ui.theme.PopupBg
-import com.math.solitaire.presentation.ui.theme.PopupTextSecondary
-import com.math.solitaire.presentation.ui.theme.PopupTitleOutline
 import com.math.solitaire.presentation.util.GameSettingsManager
 import com.math.solitaire.presentation.util.LocaleHelper
 

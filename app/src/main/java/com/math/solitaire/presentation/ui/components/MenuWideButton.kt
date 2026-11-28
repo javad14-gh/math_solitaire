@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.math.solitaire.presentation.ui.theme.MenuBtnOutline
 import com.math.solitaire.presentation.ui.theme.DarkMain
 
 // Red "exit / give up" style shared by all popups
@@ -93,7 +92,7 @@ fun MenuWideButton(
     back: Color = DarkMain,
     face: Brush = Brush.verticalGradient(listOf(Color(0xFFFFF6E6), Color(0xFFEADFC8))),
     maxWidth: Dp = 280.dp,
-    outline: Color = MenuBtnOutline,
+    outline: Color = DarkMain,
     fontSize: TextUnit = 22.sp,
     icon: @Composable () -> Unit,
     contentAlignment: Alignment = Alignment.CenterEnd

@@ -37,10 +37,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.ui.theme.GameThemeManager
 import com.math.solitaire.presentation.ui.theme.ThemePreset
 import com.math.solitaire.presentation.util.GameSettingsManager
-import com.math.solitaire.presentation.ui.theme.PopupTitleOutline
 
 @Composable
 fun ThemeSelectorSection(
@@ -130,7 +130,7 @@ fun ThemeSelectorSection(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = "Selected",
-                                        tint = PopupTitleOutline,
+                                        tint = DarkMain,
                                         modifier = Modifier.size(17.dp)
                                     )
                                 }

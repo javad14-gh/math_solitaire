@@ -89,7 +89,6 @@ import com.math.solitaire.presentation.ui.theme.LevelTitleOutline
 import com.math.solitaire.presentation.ui.theme.MovesCardBg
 import com.math.solitaire.presentation.ui.theme.MovesCardBorder
 import com.math.solitaire.presentation.ui.theme.MovesCountText
-import com.math.solitaire.presentation.ui.theme.MenuBtnOutline
 import com.math.solitaire.presentation.viewmodel.GameViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -102,7 +101,6 @@ import com.math.solitaire.presentation.viewmodel.TutorialType
 import com.math.solitaire.presentation.ui.components.TutorialAction
 import com.math.solitaire.presentation.ui.components.TutorialSpotlightOverlay
 import com.math.solitaire.presentation.ui.components.computeLevel1Hint
-import com.math.solitaire.presentation.ui.theme.PopupTextPrimary
 import com.math.solitaire.presentation.ui.components.CoinCounter
 import com.math.solitaire.presentation.ui.components.TopBarIconButton
 import com.math.solitaire.presentation.ui.components.computeLevel2Hint
@@ -114,7 +112,6 @@ import com.math.solitaire.presentation.ui.components.SettingsDialog
 import com.math.solitaire.presentation.ui.components.ThemeDialog
 import com.math.solitaire.presentation.ui.components.MenuRedBack
 import com.math.solitaire.presentation.ui.theme.DarkMain
-import com.math.solitaire.presentation.ui.theme.PopupTextSecondary
 import com.math.solitaire.presentation.ui.theme.badgeColor
 
 
@@ -759,7 +756,7 @@ fun GameScreen(
                             OutlinedText(
                                 text = LocaleHelper.formatNumber(remainingInDeck, isPersian),
                                 textColor = Color.White,
-                                outlineColor = MenuBtnOutline,
+                                outlineColor = DarkMain,
                                 outlineWidth = 8f,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Black,

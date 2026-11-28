@@ -45,7 +45,6 @@ import com.math.solitaire.R
 import com.math.solitaire.data.billing.MyketBillingConfig
 import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.ui.theme.PopupButtonBg
-import com.math.solitaire.presentation.ui.theme.PopupTextSecondary
 import com.math.solitaire.presentation.ui.theme.badgeColor
 import com.math.solitaire.presentation.ui.theme.lighten
 import com.math.solitaire.presentation.util.GameSettingsManager
@@ -171,7 +170,7 @@ fun StarterPackDialog(
 
             Text(
                 text = (if (isPersian) "ارزش واقعی: " else "Değeri: ") + oldPriceText,
-                color = PopupTextSecondary.copy(alpha = 0.7f),
+                color = DarkMain.copy(alpha = 0.7f),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 textDecoration = TextDecoration.LineThrough,

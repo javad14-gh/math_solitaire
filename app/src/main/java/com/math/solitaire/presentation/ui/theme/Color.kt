@@ -117,31 +117,8 @@ val DarkBg = Color(0xFF5271ff)            // پس‌زمینه اصلی بازی
 val GameTableBg: Color get() = maincolor1       // رنگ پس‌زمینه میز بازی (کاملاً یکدست و ساده)
 
 
-// --- پاپ‌آپ‌ها و دیالوگ‌ها ---
 
-// سینی داخلی (روشن)
-val PopupBg = mainBg                                   // 0xFFFFF6E6 پس‌زمینه‌ی سینی
-val PopupTrayDepth = Color(0xFFD9BE9A)                 // لبه‌ی سه‌بعدی پایین سینی (کرم تیره)
 
-// قاب بیرونی (تیره)
-val PopupFrameBase = Color(0xFF3F2410)                 // لبه‌ی تیره‌ی پایین قاب (عمق)
-val PopupFrameGradient = listOf(                       // گرادیانت قاب، از بالا به پایین
-    Color(0xFFA9774C),                                 // هایلایت بالا
-    DarkMain,                                          // 0xFF734A2A رنگ اصلی
-    Color(0xFF5E3A20),                                 // میانه‌ی تیره‌تر
-    Color(0xFF4A2C16)                                  // پایین
-)
-val PopupTitleOutline = Color(0xFF3F2410)              // خط دور عنوان روی قاب
-
-// دکمه‌های منو (عریض) و مربعی (صدا/ویبره): یک پالت مشترک
-val MenuBtnTop = Color(0xFFD9A066)                     // بالای گرادیانت
-val MenuBtnMid = Color(0xFFC2803F)                     // میانه
-val MenuBtnBottom = Color(0xFF9C5F2A)                  // پایین
-val MenuBtnOutline = Color(0xFF5E3A20)                 // حاشیه و خط دور متن دکمه
-
-// متن‌ها روی سینی روشن
-val PopupTextPrimary = Color(0xFF3B2412)               // متن اصلی (تیره، خوانا)
-val PopupTextSecondary = Color(0xFF6B4A33)             // متن ثانویه
 
 // برای سازگاری با کد قبلی (کپسول «سکه موجود» و ...)
 val PopupButtonBg = Color(0xFFF0DDBF)                  // کپسول روشن روی سینی

@@ -34,9 +34,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.buildSpannedString
 import com.math.solitaire.R
 import com.math.solitaire.presentation.ui.theme.DarkMain
-import com.math.solitaire.presentation.ui.theme.PopupButtonBg
-import com.math.solitaire.presentation.ui.theme.PopupTextPrimary
-import com.math.solitaire.presentation.ui.theme.PopupTextSecondary
 import com.math.solitaire.presentation.ui.theme.badgeColor
 import com.math.solitaire.presentation.util.GameSettingsManager
 import com.math.solitaire.presentation.util.LocaleHelper

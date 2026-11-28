@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.math.solitaire.R
 import com.math.solitaire.presentation.ui.theme.DarkMain
-import com.math.solitaire.presentation.ui.theme.PopupTitleOutline
 
 /**
  * Standard popup: dim scrim + dark 3D frame + title header + light tray.
@@ -91,7 +90,7 @@ fun PopupFrame(
                     OutlinedText(
                         text = title,
                         textColor = Color.White,
-                        outlineColor = PopupTitleOutline,
+                        outlineColor = DarkMain,
                         outlineWidth = 15f,
                         fontSize = titleSize,
                         fontWeight = FontWeight.Black,
