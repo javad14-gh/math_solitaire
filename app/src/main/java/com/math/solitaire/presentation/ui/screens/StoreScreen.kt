@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.math.solitaire.R
-import com.math.solitaire.presentation.ui.components.CoinIcon
 import com.math.solitaire.presentation.ui.components.rememberNunitoFont
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,9 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.math.solitaire.presentation.util.LocaleHelper
-import com.math.solitaire.presentation.ui.theme.AccentGold
 import com.math.solitaire.presentation.ui.components.candyGloss
-import com.math.solitaire.presentation.ui.components.specularGlint
 import com.math.solitaire.presentation.ui.components.darker
 import com.math.solitaire.presentation.ui.components.OutlinedText
 import com.math.solitaire.data.billing.MyketBillingConfig
@@ -56,7 +53,6 @@ import com.math.solitaire.presentation.ui.theme.mainBg
 import com.math.solitaire.presentation.ui.components.TopBarIconButton
 import com.math.solitaire.presentation.ui.components.CandyButton
 import com.math.solitaire.presentation.ui.theme.DarkMain
-import com.math.solitaire.presentation.ui.theme.badgeColor
 
 val inner = RoundedCornerShape(19.dp)
 val outer = RoundedCornerShape(24.dp)

@@ -175,7 +175,6 @@ val BoosterBadgeGreenBottom = Color(0xFF74CC00)
 
 
 // --- ۷. رنگ‌های تاکیدی و درخشان (Accents) ---
-val AccentGold = Color(0xFFFBBF24)       // رنگ طلایی سکه‌ها و جوایز
 val PrimaryNeon = Color(0xFF8B5CF6)      // بنفش نئونی
 val SecondaryNeon = Color(0xFF06B6D4)    // فیروزه‌ای نئونی
 val ErrorRed = Color(0xFFEF4444)         // قرمز خطا و باخت

@@ -59,7 +59,6 @@ import com.math.solitaire.presentation.ui.components.AdBannerPlaceholder
 import com.math.solitaire.presentation.ui.components.OutlinedText
 import com.math.solitaire.presentation.ui.components.rememberNunitoFont
 import com.math.solitaire.presentation.ui.components.candyGloss
-import com.math.solitaire.presentation.ui.components.specularGlint
 import com.math.solitaire.presentation.util.rememberAppFont
 import com.math.solitaire.presentation.ui.theme.mainBg
 import com.math.solitaire.presentation.util.LocaleHelper
