@@ -90,6 +90,7 @@ dependencies {
 
     "bazaarImplementation"("io.appmetrica.analytics:analytics:8.5.1")
     "myketImplementation"("io.appmetrica.analytics:analytics:8.5.1")
+    "bazaarImplementation"("com.github.cafebazaar:bazaarUpdater:1.1.0")
     
     // Compose
     val composeBom = platform("androidx.compose:compose-bom:2023.10.01")

@@ -17,6 +17,7 @@ import ir.tapsell.mediation.Tapsell
 import ir.tapsell.mediation.ad.AdStateListener
 import ir.tapsell.mediation.ad.request.RequestResultListener
 import ir.tapsell.mediation.ad.show.AdShowCompletionState
+import java.util.concurrent.atomic.AtomicBoolean
 
 class AdManager private constructor() {
 
@@ -111,7 +112,7 @@ class AdManager private constructor() {
     }
 
     // --- INTERSTITIAL ADS ---
-    
+
     fun loadInterstitial(context: Context, adUnitId: String = TEST_INTERSTITIAL_ID) {
         if (LocaleHelper.isPersian(context)) {
             if (isTapsellConfigured()) {
@@ -348,24 +349,25 @@ class AdManager private constructor() {
         onRewardEarned: (amount: Int) -> Unit
     ) {
         try {
-            var rewarded = false
+            val granted = AtomicBoolean(false)
+            fun grantOnce() {
+                if (granted.compareAndSet(false, true)) onRewardEarned(50)
+            }
+
             Tapsell.showRewardedAd(
                 adId,
                 activity,
                 object : AdStateListener.Rewarded {
                     override fun onRewarded() {
                         Log.d(TAG, "Tapsell onRewarded")
-                        rewarded = true
-                        onRewardEarned(50)
+                        grantOnce()
                     }
 
                     override fun onAdClosed(completionState: AdShowCompletionState) {
                         Log.d(TAG, "Tapsell rewarded closed: ${completionState.name}")
                         tapsellRewardedResponseId = null
                         loadRewarded(activity)
-                        if (!rewarded && completionState == AdShowCompletionState.COMPLETED) {
-                            onRewardEarned(50)
-                        }
+                        if (completionState == AdShowCompletionState.COMPLETED) grantOnce()
                     }
 
                     override fun onAdImpression() {

@@ -48,9 +48,9 @@ enum class ThemePreset(
         id = "classic",
         titlePersian = "کلاسیک",
         titleTurkish = "Klasik",
-        c1 = Color(0xFFEFF2FB), // یاسی بسیار ملایم
-        c2 = Color(0xFF213B82), // سرمه‌ای سلطنتی
-        c3 = Color(0xFF5D7DD5), // بنفش شاهانه
+        c1 = Color(0xFFE2F3FF), // یاسی بسیار ملایم
+        c2 = Color(0xFF004D83), // سرمه‌ای سلطنتی
+        c3 = Color(0xFF50B6FF), // بنفش شاهانه
         c4 = Color(0xFFFFCB70)  // طلایی گرم
     ),
     rose_twilight(
@@ -112,7 +112,7 @@ val maincolor4: Color get() = GameThemeManager.currentTheme.c4
 
 // --- ۱. پس‌زمینه‌های اصلی بازی ---
 val mainBg = Color(0xFFFFF6E6)
-val DarkMain = Color(0xFF1C326E)
+val DarkMain = Color(0xFF003B65)
     //old DarkMain Color(0xFF734A2A)
 val DarkBg = Color(0xFF5271ff)            // پس‌زمینه اصلی بازی (هماهنگ با هدر پاپ‌آپ‌ها)
 val GameTableBg: Color get() = maincolor1       // رنگ پس‌زمینه میز بازی (کاملاً یکدست و ساده)
