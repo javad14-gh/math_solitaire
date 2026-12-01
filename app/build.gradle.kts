@@ -20,7 +20,8 @@ android {
             useSupportLibrary = true
         }
 
-        manifestPlaceholders["TapsellMediationAppKey"] = "jqfpqlgflojgicbkqnidhnmppgppjeoqedirholtnaffhkclhoaffepsaphecmrtmhtjnl"
+        manifestPlaceholders["TapsellMediationAppKey"] = "riksrqdjkdsaphnlgmhkdrpmlrbcsopntgcnhadlrhfbfcnfakbjaeppscboelltkefril"
+
         manifestPlaceholders["TapsellMediationAdmobAdapterSignature"] = "ca-app-pub-3940256099942544~3347511713"
     }
 
@@ -43,9 +44,16 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("bazaar").java.srcDir("src/persian/java")
+        getByName("myket").java.srcDir("src/persian/java")
+    }
+
+
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -79,6 +87,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("androidx.activity:activity-compose:1.8.2")
+
+    "bazaarImplementation"("io.appmetrica.analytics:analytics:8.5.1")
+    "myketImplementation"("io.appmetrica.analytics:analytics:8.5.1")
+    "bazaarImplementation"("com.github.cafebazaar:bazaarUpdater:1.1.0")
     
     // Compose
     val composeBom = platform("androidx.compose:compose-bom:2023.10.01")
@@ -97,9 +109,9 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:22.6.0")
 
     // Tapsell Mediation SDK (for Persian / Bazaar market)
-    implementation("ir.tapsell:tapsell:1.3.0")
-    implementation("ir.tapsell.mediation.adapter:legacy:1.3.0")
-    implementation("ir.tapsell.mediation.adapter:admob:1.3.0")
+    implementation("ir.tapsell:tapsell:1.4.0-alpha04")
+    implementation("ir.tapsell.mediation.adapter:legacy:1.4.0-alpha04")
+    implementation("ir.tapsell.mediation.adapter:admob:1.4.0-alpha04")
 
     // Test dependencies
     testImplementation("junit:junit:4.13.2")

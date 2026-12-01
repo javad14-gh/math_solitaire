@@ -10,7 +10,7 @@ object MyketBillingConfig {
      * کلید عمومی پرداخت مایکت را از پیشخان توسعه‌دهندگان مایکت (بخش پرداخت درون‌برنامه‌ای) کپی و اینجا قرار دهید.
      */
     const val MYKET_RSA_PUBLIC_KEY: String =
-        "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCOeG2wvb4ClXX1u/NRGuYZH2MQiPx2rfZ/4spQPdzkxLK27PskVTacz/ZmPOYwdttUQJHsyWaufIkbWZ84cEpfIVyoPo9657Xneb+WWeLptshHFN790UNmOOiewcc1x7GBP5Vm6Z9SQ7IsYipWfq29gNXyEd1+XNZFI0n1vFPs1wIDAQAB"
+        "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCiI86xgqRj2Kfkdzz6fk16DWYleNvKPp4WzsGewwpZlKLm+h0pP6409EDW24CDl7hg9hxrmgrHfrS9UV5de/yOJar+9BcAKbZdsq2xacO6fFd0j0MPzD5jsAWDod03NAhOnq95Ic1AsuGTx5YRydSJZ43Qkdcw9Cd2FzW5pcpoGwIDAQAB"
 
     // Myket Package Name for In-App Billing Service Intent
     const val MYKET_BILLING_PACKAGE = "ir.mservices.market"

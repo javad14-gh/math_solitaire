@@ -16,10 +16,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
+import com.math.solitaire.domain.ExpressionEvaluator
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,13 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -66,9 +66,7 @@ import androidx.compose.ui.res.painterResource
 import com.math.solitaire.R
 import androidx.compose.ui.graphics.SolidColor
 import com.math.solitaire.data.model.SolitaireCard
-import com.math.solitaire.presentation.ui.theme.AccentGold
 import com.math.solitaire.presentation.ui.theme.CardBackBg
-import com.math.solitaire.presentation.ui.theme.CardCategoryBg
 import com.math.solitaire.presentation.ui.theme.CardCategoryBorder
 import com.math.solitaire.presentation.ui.theme.CardCategoryCrown
 import com.math.solitaire.presentation.ui.theme.CardCategoryText
@@ -81,6 +79,13 @@ import com.math.solitaire.presentation.ui.theme.CardSelectedBorder
 import com.math.solitaire.presentation.ui.theme.ErrorRed
 import kotlin.math.roundToInt
 
+/** Where a face-up card sits inside a stack of same-target cards in a column. */
+enum class StackRole {
+    NONE,     // single card: no result shown
+    COVERED,  // partly hidden under another card: compact one-line "a + b = r"
+    TOP       // fully visible card of a stack: column layout with the result under the line
+}
+
 @Composable
 fun WordCard(
     card: SolitaireCard,
@@ -88,6 +93,7 @@ fun WordCard(
     isShaking: Boolean,
     isShattering: Boolean = false,
     isHinted: Boolean = false,
+    stackRole: StackRole = StackRole.NONE,
     isDragged: Boolean,
     dragZIndex: Float = 0f,
     dragOffsetProvider: () -> Offset = { Offset.Zero },
@@ -428,7 +434,14 @@ fun WordCard(
                         } else null
                     }
 
-                    Column(
+                    val resultValue = remember(card.text, stackRole, isJoker) {
+                        if (stackRole != StackRole.NONE && !isJoker) ExpressionEvaluator.evaluate(card.text) else null
+                    }
+
+                    if (stackRole == StackRole.COVERED && resultValue != null) {
+
+                    } else
+                        Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                     ) {
@@ -501,6 +514,17 @@ fun WordCard(
                                         .height(2.5.dp)
                                         .background(CardFaceText)
                                 )
+                                if (resultValue != null) {
+                                    Text(
+                                        text = resultValue.toString(),
+                                        color = CardBackBg,
+                                        fontFamily = nunitoFont,
+                                        fontSize = (mathNumSize.value * 0.95f).sp,
+                                        fontWeight = FontWeight.Black,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.padding(top = 1.dp)
+                                    )
+                                }
                             }
                         } else if (threeTermTokens != null) {
                             val op1 = threeTermTokens[0]
@@ -510,7 +534,8 @@ fun WordCard(
                             val op3 = threeTermTokens[4]
 
                             val maxLen = maxOf(op1.length, op2.length, op3.length)
-                            val mathNumSize = if (maxLen >= 3) 14.5.sp else 16.5.sp
+                            val baseNumSize = if (maxLen >= 3) 14.5.sp else 16.5.sp
+                            val mathNumSize = if (resultValue != null) (baseNumSize.value * 0.9f).sp else baseNumSize
                             val isAllAddition = sym1 == "+" && sym2 == "+"
 
                             Column(
@@ -589,6 +614,17 @@ fun WordCard(
                                         .height(2.dp)
                                         .background(CardFaceText)
                                 )
+                                if (resultValue != null) {
+                                    Text(
+                                        text = resultValue.toString(),
+                                        color = CardBackBg,
+                                        fontFamily = nunitoFont,
+                                        fontSize = (mathNumSize.value * 0.95f).sp,
+                                        fontWeight = FontWeight.Black,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.padding(top = 1.dp)
+                                    )
+                                }
                             }
                         } else {
                             Text(
@@ -602,6 +638,23 @@ fun WordCard(
                                 textAlign = TextAlign.Center,
                                 lineHeight = (dynamicFontSize.value * 1.15f).sp
                             )
+                            if (resultValue != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 3.dp)
+                                        .width(50.dp)
+                                        .height(2.dp)
+                                        .background(CardFaceText)
+                                )
+                                Text(
+                                    text = resultValue.toString(),
+                                    color = CardBackBg,
+                                    fontFamily = nunitoFont,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Black,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
@@ -615,3 +668,66 @@ fun WordCard(
         }
     }
 }
+
+///** One-line "a + b = r" used for cards that are partly covered by the next card in a stack. */
+//@Composable
+//private fun CompactResultRow(
+//    tokens: List<String>,
+//    result: Int,
+//    fontFamily: FontFamily
+//) {
+//    val shown = tokens.map {
+//        when (it) {
+//            "-" -> "−"
+//            "*", "x", "X" -> "×"
+//            "/" -> "÷"
+//            else -> it
+//        }
+//    }
+//    val chars = shown.sumOf { it.length } + result.toString().length + 1
+//    val size = (104f / chars).coerceIn(9f, 14f).sp
+//    val ltr = TextStyle(textDirection = TextDirection.Ltr)
+//
+//    Row(
+//        modifier = Modifier
+//            .fillMaxSize()
+//            .padding(top = 6.dp),
+//        horizontalArrangement = Arrangement.Center,
+//        verticalAlignment = Alignment.Top
+//    ) {
+//        shown.forEach { t ->
+//            Text(
+//                text = t,
+//                color = CardFaceText,
+//                fontFamily = fontFamily,
+//                fontSize = size,
+//                fontWeight = FontWeight.Black,
+//                maxLines = 1,
+//                softWrap = false,
+//                style = ltr,
+//                modifier = Modifier.padding(horizontal = 1.dp)
+//            )
+//        }
+//        Text(
+//            text = "=",
+//            color = CardBackBg,
+//            fontFamily = fontFamily,
+//            fontSize = size,
+//            fontWeight = FontWeight.Black,
+//            maxLines = 1,
+//            softWrap = false,
+//            style = ltr,
+//            modifier = Modifier.padding(horizontal = 1.dp)
+//        )
+//        Text(
+//            text = result.toString(),
+//            color = CardBackBg,
+//            fontFamily = fontFamily,
+//            fontSize = size,
+//            fontWeight = FontWeight.Black,
+//            maxLines = 1,
+//            softWrap = false,
+//            style = ltr
+//        )
+//    }
+//}

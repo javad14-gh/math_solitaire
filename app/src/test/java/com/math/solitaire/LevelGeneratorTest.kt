@@ -1,6 +1,5 @@
 package com.math.solitaire
 
-import com.math.solitaire.data.model.WordDatabase
 import com.math.solitaire.domain.LevelGenerator
 import org.junit.Test
 import org.junit.Assert.*
@@ -78,15 +77,14 @@ class LevelGeneratorTest {
     @Test
     fun testMathematicalCorrectnessAndNoCommutativeTwins() {
         val generator = LevelGenerator()
-        val db = WordDatabase(emptyList(), emptyList())
-        
+
         var totalCardsEvaluated = 0
         var commutativeDuplicatePairs = 0
         val expressionTypesSeen = mutableSetOf<String>()
 
         println("=== TESTING LEVELS 1 TO 50 ===")
         for (lvl in 1..50) {
-            val levelData = generator.generateLevel(db, lvl)
+            val levelData = generator.generateLevel( lvl)
             
             for (cat in levelData.targetCategories) {
                 val targetNum = cat.targetNumber

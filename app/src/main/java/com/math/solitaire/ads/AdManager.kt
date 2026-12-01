@@ -17,6 +17,7 @@ import ir.tapsell.mediation.Tapsell
 import ir.tapsell.mediation.ad.AdStateListener
 import ir.tapsell.mediation.ad.request.RequestResultListener
 import ir.tapsell.mediation.ad.show.AdShowCompletionState
+import java.util.concurrent.atomic.AtomicBoolean
 
 class AdManager private constructor() {
 
@@ -29,11 +30,10 @@ class AdManager private constructor() {
         const val TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
 
         // Tapsell IDs (For Cafe Bazaar / Persian build)
-        const val TAPSELL_APP_KEY = "jqfpqlgflojgicbkqnidhnmppgppjeoqedirholtnaffhkclhoaffepsaphecmrtmhtjnl"
-        const val TAPSELL_BANNER_ZONE_ID = "6ab2ee0ee237e15c69fba7fd"
-        const val TAPSELL_INTERSTITIAL_ZONE_ID = "6ab2ede6e237e15c69fba7fc"
-        const val TAPSELL_REWARDED_ZONE_ID = "6ab2edf6f9c3d5797ba49a96"
-
+        const val TAPSELL_APP_KEY = "riksrqdjkdsaphnlgmhkdrpmlrbcsopntgcnhadlrhfbfcnfakbjaeppscboelltkefril"
+        const val TAPSELL_BANNER_ZONE_ID = "6b08adb9e024b54f7fc98ff4"
+        const val TAPSELL_INTERSTITIAL_ZONE_ID = "6b08adfe2eaa027b37d5d1dc"
+        const val TAPSELL_REWARDED_ZONE_ID = "6b08ad99e024b54f7fc98ff3"
         @Volatile
         private var instance: AdManager? = null
 
@@ -112,7 +112,7 @@ class AdManager private constructor() {
     }
 
     // --- INTERSTITIAL ADS ---
-    
+
     fun loadInterstitial(context: Context, adUnitId: String = TEST_INTERSTITIAL_ID) {
         if (LocaleHelper.isPersian(context)) {
             if (isTapsellConfigured()) {
@@ -349,24 +349,25 @@ class AdManager private constructor() {
         onRewardEarned: (amount: Int) -> Unit
     ) {
         try {
-            var rewarded = false
+            val granted = AtomicBoolean(false)
+            fun grantOnce() {
+                if (granted.compareAndSet(false, true)) onRewardEarned(50)
+            }
+
             Tapsell.showRewardedAd(
                 adId,
                 activity,
                 object : AdStateListener.Rewarded {
                     override fun onRewarded() {
                         Log.d(TAG, "Tapsell onRewarded")
-                        rewarded = true
-                        onRewardEarned(50)
+                        grantOnce()
                     }
 
                     override fun onAdClosed(completionState: AdShowCompletionState) {
                         Log.d(TAG, "Tapsell rewarded closed: ${completionState.name}")
                         tapsellRewardedResponseId = null
                         loadRewarded(activity)
-                        if (!rewarded && completionState == AdShowCompletionState.COMPLETED) {
-                            onRewardEarned(50)
-                        }
+                        if (completionState == AdShowCompletionState.COMPLETED) grantOnce()
                     }
 
                     override fun onAdImpression() {

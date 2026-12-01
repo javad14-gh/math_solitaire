@@ -4,37 +4,43 @@ import com.math.solitaire.data.model.Category
 import com.math.solitaire.data.model.LevelData
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.data.model.Word
-import com.math.solitaire.data.model.WordDatabase
 import kotlin.random.Random
 
 /**
- * Generates math solitaire levels algorithmically.
+ * Level generation has two independent axes:
  *
- * Category  = a target number  (e.g. 12)
- * Word card = a math expression that equals it  (e.g. "6 × 2", "4 + 8", "15 − 3")
+ * 1. STRUCTURE (how big / how deep the board is) - getDifficultyForLevel() gives a class
+ *    (Easy, Medium, Hard, VeryHard) and each class gains one category every ~10 levels, so
+ *    neighbouring levels never jump by more than ~20% in card count (25 -> 30 -> 35 -> 42 ...).
  *
- * Difficulty progression:
- *   Easy   (levels  1-10) : Addition only,         targets 5-20,  operands 1-15
- *   Medium (levels 11-30) : Add + Subtract,        targets 5-50,  operands 1-40
- *   Hard   (levels 31-60) : Add + Sub + Multiply,  targets 2-100, mul tables 2-10
- *   VeryHard (levels 61+) : All four operations,   targets 2-144
+ * 2. CONTENT (which operations appear) - OperationPlan: every operation unlocks at a fixed level
+ *    (x 30, / 40, parentheses 60, square 70, root 90, cube 110), ramps up over 15 levels, and the
+ *    newest one is guaranteed a few cards per level for 12 levels.
+ *
+ * Target numbers grow with the level (6-24 -> 144-225). Squares, roots and cubes get dedicated
+ * categories whose target comes from their own pool, independent of that range.
+ *
+ * Each level is randomly generated and checked for solvability using DFS.
  */
 class LevelGenerator {
 
     // ─── Public API ─────────────────────────────────────────────────────────
 
     fun generateLevel(
-        database: WordDatabase,
         levelNumber: Int,
-        lastUsedCategoryIds: Set<String> = emptySet()
+        lastUsedCategoryIds: Set<String> = emptySet(),
     ): LevelData {
+        if (levelNumber == 1) return buildTutorialLevel1()
+        if (levelNumber == 2) return buildTutorialLevel2()
         val difficultyLevel = getDifficultyForLevel(levelNumber)
 
+        // Gradual growth: each class starts small and gains a category every ~10 levels, so the
+        // jump between neighbouring levels (Medium -> Hard -> VeryHard) is never more than ~20%.
         val numCategories = when (difficultyLevel) {
-            "Easy"     -> minOf(10, 5 + scaleFor(levelNumber, 1, 8))
-            "Medium"   -> minOf(10, 6 + scaleFor(levelNumber, 11, 20))
-            "Hard"     -> minOf(10, 7 + scaleFor(levelNumber, 31, 60))
-            else       -> 10 // VeryHard
+            "Easy"     -> 5
+            "Medium"   -> minOf(10, 5 + ((levelNumber - 5) / 12).coerceIn(0, 3))
+            "Hard"     -> minOf(10, 5 + ((levelNumber - 8) / 10).coerceIn(0, 4))
+            else       -> minOf(10, 6 + ((levelNumber - 10) / 10).coerceIn(0, 4)) // VeryHard
         }
 
         val wordsPerCategory = when (difficultyLevel) {
@@ -44,11 +50,20 @@ class LevelGenerator {
             else       -> 6
         }
 
-        val steppedCounts = when (difficultyLevel) {
-            "Easy"     -> listOf(2, 3, 4, 5)
-            "Medium"   -> listOf(3, 4, 5, 6)
-            "Hard"     -> listOf(4, 5, 6, 7)
-            else       -> listOf(5, 6, 7, 8)
+        val steppedCounts = if (levelNumber <= 50) {
+            when (difficultyLevel) {
+                "Easy" -> listOf(1, 2, 3, 4)
+                "Medium" -> listOf(2, 3, 4, 5)
+                "Hard" -> listOf(3, 4, 5, 6)
+                else -> listOf(4, 5, 6, 7)
+            }
+        } else {
+            when (difficultyLevel) {
+                "Easy" -> listOf(2, 3, 4, 5)
+                "Medium" -> listOf(3, 4, 5, 6)
+                "Hard" -> listOf(4, 5, 6, 7)
+                else -> listOf(5, 6, 7, 8)
+            }
         }
 
         var attempts = 0
@@ -56,8 +71,24 @@ class LevelGenerator {
             val seed = (levelNumber.toLong() * 0x5DEECE66DL) xor (attempts.toLong() * 0x517CC1B7L)
             val random = Random(seed)
 
-            // 1. Generate target numbers for this level
-            val targets = generateTargets(difficultyLevel, numCategories, random, lastUsedCategoryIds)
+            // 1. Target numbers: regular ones from the level's range, plus dedicated categories for
+            //    ², √ and ³ whose targets come from each type's own pool (see OperationPlan).
+            val specialTypes = OperationPlan.planSpecials(levelNumber, numCategories, random)
+            val regularTargets = generateTargets(levelNumber, numCategories - specialTypes.size, random, lastUsedCategoryIds)
+            val specialByTarget = LinkedHashMap<Int, ExprType>()
+            for (type in specialTypes) {
+                val pool = OperationPlan.specialTargetPool(type)
+                    .filter { it !in regularTargets && it !in specialByTarget }
+                val fresh = pool.filter { "cat_$it" !in lastUsedCategoryIds }
+                val pick = fresh.ifEmpty { pool }.randomOrNull(random)
+                if (pick != null) specialByTarget[pick] = type
+            }
+            val targetSet = (regularTargets + specialByTarget.keys).toMutableSet()
+            if (targetSet.size < numCategories) {
+                targetSet += generateTargets(levelNumber, numCategories, random, emptySet())
+                    .filter { it !in targetSet }.take(numCategories - targetSet.size)
+            }
+            val targets = targetSet.sorted()
 
             // 2. Build Category and Word objects
             val categories = targets.map { num ->
@@ -69,9 +100,21 @@ class LevelGenerator {
                 )
             }
 
+            // The newest operation (× ÷ parentheses) must appear on a few cards of every level in its
+            // spotlight window, so players actually meet it.
+            val spotlight = OperationPlan.spotlightRegular(levelNumber)
+            val spotlightTargets = if (spotlight == null) emptySet<Int>() else categories
+                .filter { OperationPlan.poolFor(spotlight, it.targetNumber, difficultyLevel, levelNumber).isNotEmpty() }
+                .shuffled(random).take(OperationPlan.spotlightCards).map { it.targetNumber }.toSet()
+
             val words = mutableListOf<Word>()
             for (cat in categories) {
-                val expressions = generateExpressions(cat.targetNumber, wordsPerCategory, difficultyLevel, random)
+                val required = mutableListOf<ExprType>()
+                specialByTarget[cat.targetNumber]?.let { required += it }
+                if (spotlight != null && cat.targetNumber in spotlightTargets) required += spotlight
+                val expressions = OperationPlan.generateExpressions(
+                    cat.targetNumber, wordsPerCategory, difficultyLevel, levelNumber, random, required
+                )
                 expressions.forEachIndexed { idx, expr ->
                     words.add(
                         Word(
@@ -146,7 +189,7 @@ class LevelGenerator {
                     targetCategories = categories,
                     targetWords = words,
                     initialTableau = tableaus,
-                    initialStock = stock
+                    initialStock = stock,
                 )
             }
             attempts++
@@ -156,160 +199,97 @@ class LevelGenerator {
         return buildFallback(levelNumber, difficultyLevel, numCategories, wordsPerCategory, steppedCounts)
     }
 
-    // ─── Math Expression Generator ───────────────────────────────────────────
 
-    /**
-     * Generates [count] distinct math expressions that equal [target].
-     * Uses allowed operations based on difficulty.
-     */
-    private fun generateExpressions(
-        target: Int,
-        count: Int,
-        difficulty: String,
-        random: Random
-    ): List<String> {
-        val results = mutableSetOf<String>()
-        val candidates = buildCandidates(target, difficulty)
-        val shuffled = candidates.shuffled(random)
+    // ─── Hand-made tutorial levels (levels 1 and 2) ─────────────────────────
 
-        for (expr in shuffled) {
-            if (results.size >= count) break
-            results.add(expr)
+    private class TutorialKit(prefix: String, targets: List<Int>, exprs: List<List<String>>) {
+        val cats = targets.mapIndexed { i, n ->
+            Category("${prefix}_cat_$i", n.toString(), "Easy", targetNumber = n)
+        }
+        val words = exprs.mapIndexed { ci, list ->
+            list.mapIndexed { wi, t -> Word("${prefix}_w_${ci}_$wi", cats[ci].id, t, "Easy") }
         }
 
-        // If not enough unique expressions, pad with addition variants
-        var a = 1
-        while (results.size < count && a <= target / 2) {
-            val b = target - a
-            if (b > 0) {
-                results.add("$a + $b")
-            }
-            a++
-        }
+        fun cat(i: Int, up: Boolean) =
+            SolitaireCard("cat_${cats[i].id}", cats[i].name, cats[i].id, true, up, category = cats[i])
 
-        // If still needed, pad with subtraction
-        var s = 1
-        while (results.size < count && s <= 50) {
-            val big = target + s
-            results.add("$big − $s")
-            s++
-        }
-
-        return results.take(count)
+        fun word(c: Int, w: Int, up: Boolean) =
+            SolitaireCard("word_${words[c][w].id}", words[c][w].wordText, cats[c].id, false, up, word = words[c][w])
     }
 
-    private fun buildCandidates(target: Int, difficulty: String): List<String> {
-        val list = mutableListOf<String>()
-
-        // 1. Two-term Addition: a + b = target with a <= b (avoids commutative duplicates)
-        for (a in 1..(target / 2)) {
-            val b = target - a
-            if (b > 0) list.add("$a + $b")
-        }
-
-        // 2. Three-term Addition for targets >= 6 (1 <= a <= b <= c)
-        if (target >= 6) {
-            for (a in 1..(target / 3)) {
-                for (b in a..((target - a) / 2)) {
-                    val c = target - a - b
-                    if (c >= b) {
-                        list.add("$a + $b + $c")
-                    }
-                }
-            }
-        }
-
-        // 3. Subtraction: a − b = target
-        val maxOffset = when (difficulty) {
-            "Easy"     -> minOf(6, target)
-            "Medium"   -> minOf(20, target * 2)
-            "Hard"     -> minOf(40, target * 2)
-            else       -> minOf(60, target * 3)
-        }
-        for (b in 1..maxOffset) {
-            val a = target + b
-            list.add("$a − $b")
-        }
-
-        // 4. Multiplication: a × b = target with 2 <= a <= b
-        if (difficulty in listOf("Medium", "Hard", "VeryHard")) {
-            for (a in 2..12) {
-                if (target % a == 0) {
-                    val b = target / a
-                    if (b >= 2 && a <= b) {
-                        list.add("$a × $b")
-                    }
-                }
-            }
-        }
-
-        // 5. Division: a ÷ b = target
-        if (difficulty in listOf("Hard", "VeryHard")) {
-            for (b in 2..12) {
-                val a = target * b
-                if (a <= 144) list.add("$a ÷ $b")
-            }
-        }
-
-        // 6. Powers & Roots
-        // Perfect Square: a² = target
-        if (difficulty in listOf("Medium", "Hard", "VeryHard")) {
-            for (root in 2..12) {
-                if (root * root == target) {
-                    list.add("${root}²")
-                }
-            }
-        }
-        // Square Root: √a = target
-        if (difficulty in listOf("Hard", "VeryHard") && target in 2..12) {
-            list.add("√${target * target}")
-        }
-        // Cube: a³ = target
-        if (difficulty in listOf("Hard", "VeryHard")) {
-            for (root in 2..5) {
-                if (root * root * root == target) {
-                    list.add("${root}³")
-                }
-            }
-        }
-
-        // 7. Compound with Parentheses: (a + b) × c = target or (a − b) × c = target
-        if (difficulty in listOf("Hard", "VeryHard")) {
-            for (c in 2..6) {
-                if (target % c == 0) {
-                    val sumOrDiff = target / c
-                    // (a + b) * c
-                    for (a in 1..(sumOrDiff / 2)) {
-                        val b = sumOrDiff - a
-                        if (a != b) {
-                            list.add("($a + $b) × $c")
-                        }
-                    }
-                    // (a − b) * c
-                    for (b in 1..4) {
-                        val a = sumOrDiff + b
-                        list.add("($a − $b) × $c")
-                    }
-                }
-            }
-        }
-
-        return list.distinct()
+    /** Level 1: 3 targets x 3 expressions (12 cards). Teaches: target card -> slot, expression -> slot, draw from deck. */
+    private fun buildTutorialLevel1(): LevelData {
+        val k = TutorialKit(
+            "tut",
+            targets = listOf(10, 8, 5),
+            exprs = listOf(
+                listOf("4 + 6", "12 \u2212 2", "7 + 3"),
+                listOf("5 + 3", "11 \u2212 3", "6 + 2"),
+                listOf("2 + 3", "9 \u2212 4", "1 + 4")
+            )
+        )
+        val tableau = listOf(
+            listOf(k.word(0, 0, false), k.cat(0, true)),
+            listOf(k.word(1, 1, false), k.word(0, 1, false), k.cat(1, true)),
+            listOf(k.cat(2, false), k.word(1, 0, true)),
+            listOf(k.word(2, 0, true))
+        )
+        val stock = listOf(k.word(0, 2, false), k.word(1, 2, false), k.word(2, 1, false), k.word(2, 2, false))
+        return LevelData(
+            levelNumber = 1,
+            difficulty = "Easy",
+            targetCategories = k.cats,
+            targetWords = k.words.flatten(),
+            initialTableau = tableau,
+            initialStock = stock
+        )
     }
 
-    // ─── Target Number Generator ─────────────────────────────────────────────
+    /** Level 2: teaches stacking on a same-target card, using an empty column, and deck -> column. */
+    private fun buildTutorialLevel2(): LevelData {
+        val k = TutorialKit(
+            "tut2",
+            targets = listOf(9, 7, 12),
+            exprs = listOf(
+                listOf("4 + 5", "12 \u2212 3", "6 + 3"),
+                listOf("3 + 4", "10 \u2212 3", "5 + 2"),
+                listOf("5 + 7", "15 \u2212 3", "8 + 4")
+            )
+        )
+        val tableau = listOf(
+            listOf(k.cat(1, false), k.word(0, 0, true)),
+            listOf(k.word(0, 1, true)),
+            listOf(k.word(1, 0, false), k.word(2, 0, true)),
+            listOf(k.word(1, 1, false), k.cat(0, true))
+        )
+        val stock = listOf(
+            k.word(2, 1, false), k.word(0, 2, false), k.word(1, 2, false),
+            k.word(2, 2, false), k.cat(2, false)
+        )
+        return LevelData(
+            levelNumber = 2,
+            difficulty = "Easy",
+            targetCategories = k.cats,
+            targetWords = k.words.flatten(),
+            initialTableau = tableau,
+            initialStock = stock
+        )
+    }
+
+    // ─── Target numbers ───────────────────────────────────────────────────────
 
     private fun generateTargets(
-        difficulty: String,
+        levelNumber: Int,
         count: Int,
         random: Random,
         lastUsedIds: Set<String>
     ): List<Int> {
-        val range = when (difficulty) {
-            "Easy"     -> 6..24
-            "Medium"   -> 8..50
-            "Hard"     -> 8..100
-            else       -> 12..144
+        val range = when (levelNumber) {
+            in 1..20     -> 6..24
+            in 21..50    -> 8..50
+            in 51..80     -> 8..100
+            in 81..150       -> 12..144
+            else -> 144..225
         }
 
         val pool = range.toMutableList().shuffled(random).toMutableList()
@@ -329,18 +309,35 @@ class LevelGenerator {
     companion object {
         fun getDifficultyForLevel(levelNumber: Int): String {
             return when {
-                levelNumber <= 10  -> "Easy"
-                levelNumber <= 30  -> "Medium"
-                levelNumber <= 60  -> "Hard"
-                else               -> "VeryHard"
+                levelNumber <= 3 -> "Easy" // Tutorial / Warmup
+                levelNumber in 4..7 -> when (levelNumber) {
+                    4 -> "Easy"
+                    else -> "Medium"
+                }
+                levelNumber in 8..10 -> when (levelNumber) {
+                    8, 9 -> "Hard"
+                    else -> "VeryHard" // Level 10 milestone
+                }
+                levelNumber in 11..20 -> {
+                    val cycle = (levelNumber - 11) % 10
+                    // 11:Orta, 12:Orta, 13:Zor, 14:Orta, 15:Zor, 16:Zor, 17:Zor, 18:Orta, 19:Zor, 20:CokZor
+                    when (cycle) {
+                        0, 1, 3, 7 -> "Medium"
+                        9 -> "VeryHard"
+                        else -> "Hard"
+                    }
+                }
+                else -> {
+                    // Levels 21+: Endgame challenge (mostly Zor and CokZor with occasional Orta breather)
+                    val cycle = (levelNumber - 21) % 10
+                    when (cycle) {
+                        0, 4 -> "Medium"
+                        2, 5, 7 -> "Hard"
+                        else -> "VeryHard"
+                    }
+                }
             }
         }
-    }
-
-    private fun scaleFor(levelNumber: Int, rangeStart: Int, rangeEnd: Int): Int {
-        val span = (rangeEnd - rangeStart).coerceAtLeast(1)
-        val pos = (levelNumber - rangeStart).coerceIn(0, span)
-        return (pos.toFloat() / span * 2).toInt()
     }
 
     // ─── Fallback Level ───────────────────────────────────────────────────────
@@ -353,20 +350,20 @@ class LevelGenerator {
         steppedCounts: List<Int>
     ): LevelData {
         val random = Random(levelNumber.toLong() * 0x5DEECE66DL)
-        val targets = generateTargets(difficultyLevel, numCategories, random, emptySet())
+        val targets = generateTargets(levelNumber, numCategories, random, emptySet())
         val categories = targets.map { num ->
             Category(id = "cat_$num", name = formatNumber(num), difficulty = difficultyLevel, targetNumber = num)
         }
         val words = mutableListOf<Word>()
         for (cat in categories) {
-            val expressions = generateExpressions(cat.targetNumber, wordsPerCategory, difficultyLevel, random)
+            val expressions = OperationPlan.generateExpressions(cat.targetNumber, wordsPerCategory, difficultyLevel, levelNumber, random)
             expressions.forEachIndexed { idx, expr ->
                 words.add(Word("${cat.id}_$idx", cat.id, expr, difficultyLevel, expr))
             }
         }
         val cards = mutableListOf<SolitaireCard>()
         categories.forEach { cat ->
-            cards.add(SolitaireCard("cat_${cat.id}", cat.name, cat.id, true, false, category = cat))
+            cards.add(SolitaireCard("cat_${cat.id}", cat.name, cat.id,true, false, category = cat))
         }
         words.forEach { w ->
             cards.add(SolitaireCard("word_${w.id}", w.wordText, w.categoryId, false, false, word = w))
@@ -387,7 +384,7 @@ class LevelGenerator {
             }
         }
         val stock = if (idx < shuffled.size) shuffled.drop(idx) else emptyList()
-        return LevelData(levelNumber, difficultyLevel, categories, words, tableaus, stock)
+        return LevelData(levelNumber, difficultyLevel, categories, words, tableaus, stock, isFallback = true)
     }
 
     // ─── Solvability Simulation (DFS) ────────────────────────────────────────
@@ -569,16 +566,21 @@ class LevelGenerator {
 
         // 5. Draw from stock
         if (stock.isNotEmpty()) {
-            val ns = stock.toMutableList()
-            val drawn = ns.removeAt(ns.size - 1)
-            val nw = waste.toMutableList().also { it.add(drawn.copy(isFaceUp = true)) }
-            if (solveDfs(tableaus, ns, nw, activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) return true
+            val nextStock = stock.toMutableList()
+            val drawn = nextStock.removeAt(0)
+            val nextWaste = waste.toMutableList()
+            nextWaste.add(drawn.copy(isFaceUp = true))
+            if (solveDfs(tableaus, nextStock, nextWaste, activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) {
+                return true
+            }
         }
 
         // 6. Recycle waste
         if (stock.isEmpty() && waste.isNotEmpty()) {
-            val ns = waste.reversed().map { it.copy(isFaceUp = false) }
-            if (solveDfs(tableaus, ns, emptyList(), activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) return true
+            val nextStock = waste.map { it.copy(isFaceUp = false) }
+            if (solveDfs(tableaus, nextStock, emptyList(), activeSlots, completedCategories, matchedCount, visited, totalWordsToMatch, categoryWordCounts)) {
+                return true
+            }
         }
 
         return false

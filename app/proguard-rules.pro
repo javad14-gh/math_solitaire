@@ -34,3 +34,6 @@
 # Android Jetpack & Compose
 -keep class androidx.compose.** { *; }
 -dontwarn androidx.compose.**
+
+# WorkManager (used by ad SDKs)
+-keep class androidx.work.** { *; }
