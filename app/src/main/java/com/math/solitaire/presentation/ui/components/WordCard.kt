@@ -62,9 +62,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import com.math.solitaire.R
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.presentation.ui.theme.CardBackBg
@@ -111,6 +109,7 @@ fun WordCard(
     val isPersian = remember(context) { LocaleHelper.isPersian(context) }
     val nunitoFont = rememberNunitoFont()
     val fs = rememberFs()
+    val k = LocalGameDims.current.s
     
     // Wrap callbacks and value arguments in rememberUpdatedState to prevent capturing stale values
     val currentInteractionEnabled by rememberUpdatedState(isInteractionEnabled)
@@ -186,10 +185,10 @@ fun WordCard(
 
     val scale = if (isDragged) 1.15f else if (isSelected) 1.05f else if (isHinted) hintPulseScale else 1.0f
     val elevation = when {
-        isDragged -> 12.dp
-        isHinted -> 8.dp
-        isSelected -> 4.dp
-        else -> 0.dp
+        isDragged -> 12.dp * k
+        isHinted -> 8.dp * k
+        isSelected -> 4.dp * k
+        else -> 0.dp * k
     }
     
     val isJoker = card.categoryId == "joker_wildcard"
@@ -207,12 +206,12 @@ fun WordCard(
     }
 
     val borderWidth = when {
-        !isFaceUp -> 1.dp
-        isHinted -> 3.dp
-        card.isCategory -> 3.5.dp // کادر کلفت‌تر و برجسته برای کارت دسته‌بندی
-        isDragged -> 2.5.dp
-        isJoker || isSelected || isShaking -> 2.dp
-        else -> 0.75.dp // کادر بیرونی بسیار نازک
+        !isFaceUp -> 1.dp * k
+        isHinted -> 3.dp * k
+        card.isCategory -> 3.5.dp * k // کادر کلفت‌تر و برجسته برای کارت دسته‌بندی
+        isDragged -> 2.5.dp * k
+        isJoker || isSelected || isShaking -> 2.dp * k
+        else -> 0.75.dp * k // کادر بیرونی بسیار نازک
     }
 
     val cardBrush = when {
@@ -229,9 +228,9 @@ fun WordCard(
     }
 
     Card(
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp * k),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(8.dp * k),
         modifier = modifier
             .zIndex(if (isDragged) 100f + dragZIndex else 0f)
             .graphicsLayer {
@@ -272,16 +271,16 @@ fun WordCard(
                 }
             }
             .then(
-                if (elevation > 0.dp) Modifier.shadow(elevation, RoundedCornerShape(8.dp), clip = false)
+                if (elevation > 0.dp * k) Modifier.shadow(elevation, RoundedCornerShape(8.dp), clip = false)
                 else Modifier
             )
-            .background(cardBrush, shape = RoundedCornerShape(8.dp))
+            .background(cardBrush, shape = RoundedCornerShape(8.dp * k))
             .then(
                 if (borderColor != Color.Transparent) {
                     Modifier.border(
                         width = borderWidth,
                         color = borderColor,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(8.dp * k)
                     )
                 } else Modifier
             )
@@ -353,7 +352,7 @@ fun WordCard(
         Box(
             modifier = Modifier
                 .size(width = LocalGameDims.current.cardW, height = LocalGameDims.current.cardH)
-                .clip(RoundedCornerShape(8.dp)),
+                .clip(RoundedCornerShape(8.dp * k)),
             contentAlignment = Alignment.Center
         ) {
             if (isFaceUp) {
@@ -362,8 +361,8 @@ fun WordCard(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(5.dp)
-                            .border(1.8.dp, CardFaceInnerBorder, RoundedCornerShape(5.dp))
+                            .padding(5.dp * k)
+                            .border(1.8.dp * k, CardFaceInnerBorder, RoundedCornerShape(5.dp * k))
                     )
                 }
 
@@ -380,15 +379,15 @@ fun WordCard(
                             contentDescription = "Target Crown",
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
-                                .padding(top = 10.dp)
-                                .size(24.dp),
+                                .padding(top = 10.dp * k)
+                                .size(24.dp * k),
                             colorFilter = ColorFilter.tint(CardCategoryCrown)
                         )
 
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(start = 6.dp, top = 22.dp, end = 6.dp, bottom = 6.dp),
+                                .padding(start = 6.dp * k, top = 22.dp * k, end = 6.dp * k, bottom = 6.dp * k),
                             contentAlignment = Alignment.Center
                         ) {
                             FitText(
@@ -428,7 +427,7 @@ fun WordCard(
                     } else
                         Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 6.dp * k, vertical = 4.dp * k)
                     ) {
                         if (isJoker) {
                             Text(
@@ -437,7 +436,7 @@ fun WordCard(
                                 fontFamily = nunitoFont,
                                 fontSize = fs(11.5f),
                                 fontWeight = FontWeight.W800,
-                                modifier = Modifier.padding(bottom = 2.dp)
+                                modifier = Modifier.padding(bottom = 2.dp * k)
                             )
                             Text(
                                 text = if (isPersian) "هر عدد" else "ANY NUMBER",
@@ -455,11 +454,10 @@ fun WordCard(
                             }
                             val op2 = twoTermTokens[2]
                             val maxOpLen = maxOf(op1.length, op2.length)
-                            val mathNumSize = if (maxOpLen >= 3) 17.sp else 20.sp
-
+                            val mathNumSize = if (maxOpLen >= 3) fs(17f) else fs(20f)
                             Column(
                                 horizontalAlignment = Alignment.End,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp * k, vertical = 4.dp * k)
                             ) {
                                 Text(
                                     text = op1,
@@ -477,9 +475,9 @@ fun WordCard(
                                         text = opSymbol,
                                         color = CardFaceText,
                                         fontFamily = nunitoFont,
-                                        fontSize = (mathNumSize.value * 0.9f).sp,
+                                        fontSize = (mathNumSize * 0.9f),
                                         fontWeight = FontWeight.Black,
-                                        modifier = Modifier.padding(end = 4.dp)
+                                        modifier = Modifier.padding(end = 4.dp * k)
                                     )
                                     Text(
                                         text = op2,
@@ -492,9 +490,9 @@ fun WordCard(
                                 }
                                 Box(
                                     modifier = Modifier
-                                        .padding(top = 2.dp)
-                                        .width(50.dp)
-                                        .height(2.5.dp)
+                                        .padding(top = 2.dp * k)
+                                        .width(50.dp * k)
+                                        .height(2.5.dp * k)
                                         .background(CardFaceText)
                                 )
                                 if (resultValue != null) {
@@ -502,10 +500,10 @@ fun WordCard(
                                         text = resultValue.toString(),
                                         color = CardBackBg,
                                         fontFamily = nunitoFont,
-                                        fontSize = (mathNumSize.value * 0.95f).sp,
+                                        fontSize = (mathNumSize * 0.95f),
                                         fontWeight = FontWeight.Black,
                                         textAlign = TextAlign.End,
-                                        modifier = Modifier.padding(top = 1.dp)
+                                        modifier = Modifier.padding(top = 1.dp * k)
                                     )
                                 }
                             }
@@ -517,13 +515,13 @@ fun WordCard(
                             val op3 = threeTermTokens[4]
 
                             val maxLen = maxOf(op1.length, op2.length, op3.length)
-                            val baseNumSize = if (maxLen >= 3) 14.5.sp else 16.5.sp
-                            val mathNumSize = if (resultValue != null) (baseNumSize.value * 0.9f).sp else baseNumSize
+                            val baseNumSize = if (maxLen >= 3) fs(14.5f) else fs(16.5f)
+                            val mathNumSize = if (resultValue != null) (baseNumSize * 0.9f) else baseNumSize
                             val isAllAddition = sym1 == "+" && sym2 == "+"
 
                             Column(
                                 horizontalAlignment = Alignment.End,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp * k, vertical = 2.dp * k)
                             ) {
                                 // Row 1
                                 Text(
@@ -553,9 +551,9 @@ fun WordCard(
                                             text = sym1,
                                             color = CardFaceText,
                                             fontFamily = nunitoFont,
-                                            fontSize = (mathNumSize.value * 0.9f).sp,
+                                            fontSize = (mathNumSize * 0.9f),
                                             fontWeight = FontWeight.Black,
-                                            modifier = Modifier.padding(end = 4.dp)
+                                            modifier = Modifier.padding(end = 4.dp * k)
                                         )
                                         Text(
                                             text = op2,
@@ -576,9 +574,9 @@ fun WordCard(
                                         text = sym2,
                                         color = CardFaceText,
                                         fontFamily = nunitoFont,
-                                        fontSize = (mathNumSize.value * 0.9f).sp,
+                                        fontSize = (mathNumSize * 0.9f),
                                         fontWeight = FontWeight.Black,
-                                        modifier = Modifier.padding(end = 4.dp)
+                                        modifier = Modifier.padding(end = 4.dp * k)
                                     )
                                     Text(
                                         text = op3,
@@ -592,9 +590,9 @@ fun WordCard(
                                 // Horizontal divider line
                                 Box(
                                     modifier = Modifier
-                                        .padding(top = 2.dp)
-                                        .width(52.dp)
-                                        .height(2.dp)
+                                        .padding(top = 2.dp * k)
+                                        .width(52.dp * k)
+                                        .height(2.dp * k)
                                         .background(CardFaceText)
                                 )
                                 if (resultValue != null) {
@@ -605,7 +603,7 @@ fun WordCard(
                                         fontSize = (mathNumSize.value * 0.95f).sp,
                                         fontWeight = FontWeight.Black,
                                         textAlign = TextAlign.End,
-                                        modifier = Modifier.padding(top = 1.dp)
+                                        modifier = Modifier.padding(top = 1.dp * k)
                                     )
                                 }
                             }
@@ -621,9 +619,9 @@ fun WordCard(
                             if (resultValue != null) {
                                 Box(
                                     modifier = Modifier
-                                        .padding(top = 3.dp)
-                                        .width(50.dp)
-                                        .height(2.dp)
+                                        .padding(top = 3.dp * k)
+                                        .width(50.dp * k)
+                                        .height(2.dp * k)
                                         .background(CardFaceText)
                                 )
                                 Text(
