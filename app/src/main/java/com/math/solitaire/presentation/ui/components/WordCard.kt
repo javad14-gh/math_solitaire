@@ -62,7 +62,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import com.math.solitaire.R
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.presentation.ui.theme.CardBackBg
@@ -646,7 +648,7 @@ fun WordCard(
         }
     }
 }
-
+//
 ///** One-line "a + b = r" used for cards that are partly covered by the next card in a stack. */
 //@Composable
 //private fun CompactResultRow(

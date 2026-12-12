@@ -491,7 +491,6 @@ fun GameScreen(
 
                                     val isWasteHinted = hintedCardId == topWaste.id
                                     WordCard(
-
                                         card = topWaste,
                                         isSelected = selectedCardId == topWaste.id || isDragged,
                                         isShaking = shakingCardId == topWaste.id,
@@ -1083,6 +1082,12 @@ fun GameScreen(
                                                 isShaking = shakingCardId == card.id,
                                                 isShattering = shatteringJokerId == card.id,
                                                 isHinted = isCardHinted,
+                                                stackRole = when {
+                                                    !card.isFaceUp || card.isCategory -> StackRole.NONE
+                                                    rowIdx < colList.size - 1 && colList[rowIdx + 1].isFaceUp -> StackRole.COVERED
+                                                    rowIdx > 0 && colList[rowIdx - 1].isFaceUp -> StackRole.TOP
+                                                    else -> StackRole.NONE
+                                                },
                                                 isDragged = isDragged,
                                                 dragZIndex = if (dragGroupIdx >= 0) dragGroupIdx.toFloat() else 0f,
                                                 dragOffsetProvider = { dragOffset },
