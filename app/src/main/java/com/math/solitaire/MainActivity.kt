@@ -46,10 +46,35 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.ui.components.UpdateDialog
+import com.math.solitaire.presentation.ui.components.InsufficientCoinsDialog
+import com.math.solitaire.presentation.viewmodel.CoinPurpose
+import android.Manifest
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import com.math.solitaire.notifications.ReminderScheduler
 
 class MainActivity : ComponentActivity() {
 
     private val viewModel: GameViewModel by viewModels()
+
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ReminderScheduler.cancel(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        ReminderScheduler.schedule(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -150,6 +175,7 @@ class MainActivity : ComponentActivity() {
                                                             msg,
                                                             MessageType.SUCCESS
                                                         )
+                                                        askNotificationPermission()
                                                     }
                                                 } else {
                                                     val msg =
@@ -349,6 +375,32 @@ class MainActivity : ComponentActivity() {
                                     isPersian = LocaleHelper.isPersian(this@MainActivity),
                                     onUpdate = { viewModel.startUpdate(this@MainActivity) },
                                     onDismiss = { viewModel.dismissUpdateDialog() }
+                                )
+                            }
+                            state.coinShortage?.let { purpose ->
+                                val isPersian = LocaleHelper.isPersian(this@MainActivity)
+                                val forText = when (purpose) {
+                                    CoinPurpose.JOKER -> if (isPersian) "استفاده از جوکر" else "Joker kullanmak"
+                                    CoinPurpose.UNDO -> if (isPersian) "استفاده از بازگشت" else "Geri almak"
+                                    CoinPurpose.HINT -> if (isPersian) "استفاده از راهنما" else "İpucu kullanmak"
+                                    CoinPurpose.RESTART -> if (isPersian) "شروع مجدد" else "Yeniden başlatmak"
+                                    CoinPurpose.EXTRA_MOVES -> if (isPersian) "دریافت حرکت اضافه" else "Ek hamle almak"
+                                }
+
+                                InsufficientCoinsDialog(
+                                    forText = forText,
+                                    cost = purpose.cost,
+                                    coins = state.coins,
+                                    isPersian = isPersian,
+                                    onWatchAd = {
+                                        viewModel.dismissCoinShortage()
+                                        viewModel.watchRewardedAdForCoins(this@MainActivity)
+                                    },
+                                    onOpenStore = {
+                                        viewModel.dismissCoinShortage()
+                                        viewModel.openStore()
+                                    },
+                                    onDismiss = { viewModel.dismissCoinShortage() }
                                 )
                             }
 

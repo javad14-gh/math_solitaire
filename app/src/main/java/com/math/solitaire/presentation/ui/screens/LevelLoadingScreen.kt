@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
 import com.math.solitaire.R
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.ui.draw.clip
 import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.ui.theme.mainBg
@@ -91,7 +92,7 @@ fun LevelLoadingScreen(
     val title = if (levelNumber > 0) {
         LocaleHelper.levelTitle(levelNumber, isPersian)
     } else {
-        if (isPersian) "پاسور ریاضی" else "Math Solitaire"
+        if (isPersian) "کــارت‌چیــن" else "Math Solitaire"
     }
 
     Box(
@@ -111,12 +112,13 @@ fun LevelLoadingScreen(
                 painter = painterResource(id = R.drawable.app_logo),
                 contentDescription = "App Logo",
                 modifier = Modifier
-                    .size(360.dp)
+                    .weight(1f, fill = false)
+                    .sizeIn(maxWidth = 360.dp, maxHeight = 360.dp)
                     .rotate(cardRotation)
                     .scale(cardScale)
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(35.dp))
 
             // Level Title
             OutlinedText(
@@ -128,9 +130,21 @@ fun LevelLoadingScreen(
                 fontWeight = FontWeight.Black,
                 letterSpacing = 1.sp
             )
+            if (levelNumber <= 0){
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedText(
+                    text = "پازل ریاضی",
+                    textColor = Color.White,
+                    outlineColor = Color(0xFF734A2A),
+                    outlineWidth = 15f,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 1.sp
+                )
+            }
 
 
-            Spacer(modifier = Modifier.height(35.dp))
+            Spacer(modifier = Modifier.height(45.dp))
 
             // Chunky 3D progress bar (button-style: gold rim + bottom bevel + glossy fill)
             Box(
