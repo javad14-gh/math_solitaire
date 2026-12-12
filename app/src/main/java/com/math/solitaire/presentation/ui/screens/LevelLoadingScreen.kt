@@ -136,7 +136,7 @@ fun LevelLoadingScreen(
                 OutlinedText(
                     text = "پازل ریاضی",
                     textColor = Color.White,
-                    outlineColor = Color(0xFF734A2A),
+                    outlineColor = DarkMain,
                     outlineWidth = 15f,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
