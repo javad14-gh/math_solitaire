@@ -68,6 +68,7 @@ import com.math.solitaire.presentation.util.LocaleHelper
 import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.util.GameSettingsManager
 import com.math.solitaire.presentation.ui.components.CoinCounter
+import com.math.solitaire.presentation.ui.components.FitText
 import com.math.solitaire.presentation.ui.components.GameDims
 import com.math.solitaire.presentation.ui.components.LocalGameDims
 import com.math.solitaire.presentation.ui.components.MenuRedBack
@@ -328,19 +329,16 @@ fun MainMenuScreen(
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(ribbonColor)
                                     .border(1.5.dp, Color.White, RoundedCornerShape(10.dp))
-                                    .padding(horizontal = 23.dp, vertical = 5.dp),
+                                    .padding(horizontal = 23.dp, vertical = 3.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                OutlinedText(
-                                    text = LocaleHelper.levelTitle(lastUnsolvedLevel, isPersian),
-                                    textColor = Color.White,
-                                    outlineColor = buttonOutline,
-                                    outlineWidth = 8f,
-                                    fontSize = 32.sp,
+                                Text(
+                                    text = difficultyText,
+                                    color = Color.White,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.2.sp,
-                                    shadowColor = buttonOutline.copy(alpha = 0.6f),
-                                    shadowOffsetY = 3f
+                                    fontFamily = nunitoFont,
+                                    letterSpacing = 0.5.sp
                                 )
                             }
                         }

@@ -266,16 +266,16 @@ fun CategoryDropZone(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(28.dp)
+                            .height(28.dp * dims.s)
                             .background(CategoryActiveBannerBg),
                         contentAlignment = Alignment.Center
                     ) {
                         FitText(
                             text = activeCategory.name,
                             color = CardFaceText,
-                            maxFont = fs(9f),
-                            minFont = fs(6f),
-                            maxLines = 2,
+                            maxFont = fs(18f),
+                            minFont = fs(9f),
+                            maxLines = 1,
                             fontFamily = nunitoFont,
                         )
                     }

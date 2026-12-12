@@ -66,7 +66,7 @@ fun BoosterUnlockDialog(
             if (isPersian) "گیر کردی؟ دکمه‌ی راهنما بهترین حرکت ممکن را نشانت می‌دهد."
             else "Stuck? The Hint button shows you the best move."
         else ->
-            if (isPersian) "جوکر روی هر عدد هدفی می‌نشیند و راه بسته را باز می‌کند."
+            if (isPersian) "جوکر با هر دسته‌ای جور می‌شود و راه بسته را باز می‌کند."
             else "Joker matches any target number and clears blocked cards."
     }
     val giftText = if (isPersian)

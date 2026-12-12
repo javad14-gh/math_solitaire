@@ -83,7 +83,7 @@ object LocaleHelper {
         if (isPersian) "فرصتی دوباره!\u200F" else "Out of Moves!"
 
     fun outOfMovesPrompt(isPersian: Boolean): String =
-        if (isPersian) "${formatNumber(GameViewModel.EXTRA_MOVES_FOR_COINS,true)} حرکت اضافه با دیدن ویدیو یا پرداخت سکه "
+        if (isPersian) "با دیدن ویدیو یا پرداخت سکه، ${formatNumber(GameViewModel.EXTRA_MOVES_FOR_COINS, true)} حرکت دریافت کنید."
         else "${GameViewModel.EXTRA_MOVES_COIN_COST} Altın harcayarak ${GameViewModel.EXTRA_MOVES_FOR_COINS} ek hamle almak ister misiniz?"
 
     fun giveUp(isPersian: Boolean): String =
@@ -100,7 +100,7 @@ object LocaleHelper {
 
 
     fun restartFreePrompt(isPersian: Boolean): String =
-        if (isPersian) "اولین شروع مجدد در هر مرحله رایگان است. دفعات بعد باید سکه بپردازی یا ویدیو ببینی."
+        if (isPersian) "استفاده از شروع مجدد برای بار اول در هر مرحله رایگان است."
         else "Her seviyede ilk yeniden başlatma ücretsizdir. Sonrakiler için altın ödemeniz veya video izlemeniz gerekir."
 
     fun restartFreeBtn(isPersian: Boolean): String =
@@ -109,7 +109,7 @@ object LocaleHelper {
     fun continueBtn(isPersian: Boolean): String =
         if (isPersian) "برگشت به بازی" else "Oyuna Devam Et"
     fun restartDialogPrompt(isPersian: Boolean): String =
-        if (isPersian) "شروع مجدد اول رایگان بود! برای شروع دوباره این مرحله یکی از روش‌های زیر را انتخاب کنید:" else "First restart was free! Choose an option to restart this level:"
+        if (isPersian) "شروع مجدد اول رایگان بود! برای شروع مجدد این مرحله یکی از روش‌های زیر را انتخاب کنید:" else "First restart was free! Choose an option to restart this level:"
 
     fun exitDialogTitle(isPersian: Boolean): String =
         if (isPersian) "خروج از مرحله" else "Exit Level"
@@ -118,7 +118,7 @@ object LocaleHelper {
         if (isPersian) "آیا می‌خواهید از این مرحله خارج شوید؟" else "Do you want to exit this level?"
 
     fun exitDialogDesc(isPersian: Boolean): String =
-        if (isPersian) "پیشرفت کلی و سکه‌های شما ذخیره است." else "Your overall progress and coins are saved."
+        if (isPersian) "پیشرفت کلی و سکه‌های شما ذخیره می‌شود." else "Your overall progress and coins are saved."
 
     fun exitStayBtn(isPersian: Boolean): String =
         if (isPersian) "ادامه بازی" else "Continue"

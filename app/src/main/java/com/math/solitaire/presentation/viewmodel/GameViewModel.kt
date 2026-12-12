@@ -1064,7 +1064,7 @@ class GameViewModel : ViewModel() {
         addCoins(context, amount)
         val isPersian = LocaleHelper.isPersian(context)
         showUserMessage(
-            if (isPersian) "+${LocaleHelper.formatNumber(amount, true)} سکه هدیه گرفتی! 🎨"
+            if (isPersian) "+${LocaleHelper.formatNumber(amount, true)} سکه هدیه گرفتی!"
             else "+$amount Altın hediye kazandın! 🎨",
             MessageType.SUCCESS
         )
