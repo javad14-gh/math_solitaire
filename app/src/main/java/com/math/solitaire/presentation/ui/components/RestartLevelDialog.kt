@@ -53,41 +53,16 @@ fun RestartLevelDialog(
     val context = LocalContext.current
     val isPersian = remember(context) { LocaleHelper.isPersian(context) }
     val appFont = rememberAppFont()
-    var remainingMs by remember {
-        mutableStateOf(
-            GameSettingsManager.getFreeRestartRemainingMs(
-                context
-            )
-        )
-    }
-    LaunchedEffect(Unit) {
-        while (remainingMs > 0) {
-            delay(1000)
-            remainingMs = GameSettingsManager.getFreeRestartRemainingMs(context)
-        }
-    }
-    val isFree = isFirstFree || remainingMs <= 0
+
 
     PopupFrame(
         title = LocaleHelper.restartDialogTitle(isPersian),
         titleSize = if (isPersian) 26.sp else 21.sp
     ) {
-        if(!isFree){
-            Text(
-                text = LocaleHelper.restartNextFreeIn(formatMmSs(remainingMs), isPersian),
-                color = badgeColor,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = appFont
-            )
-        }
-        Spacer(modifier = Modifier.height(18.dp))
+
         Text(
-            text = when {
-                isFirstFree -> LocaleHelper.restartFreePrompt(isPersian)
-                isFree -> LocaleHelper.restartHourlyPrompt(isPersian)
-                else -> LocaleHelper.restartDialogPrompt(isPersian)
-            },
+            text = if (isFirstFree) LocaleHelper.restartFreePrompt(isPersian)
+            else LocaleHelper.restartDialogPrompt(isPersian),
             color = DarkMain,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
@@ -98,7 +73,7 @@ fun RestartLevelDialog(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        if (isFree) {
+        if (isFirstFree) {
             MenuWideButton(
                 text = LocaleHelper.restartFreeBtn(isPersian),
                 isPersian = isPersian,
@@ -157,7 +132,3 @@ fun RestartLevelDialog(
     }
 }
 
-private fun formatMmSs(ms: Long): String {
-    val total = ((ms + 999) / 1000).toInt()
-    return String.format(java.util.Locale.US, "%02d:%02d", total / 60, total % 60)
-}

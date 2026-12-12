@@ -86,13 +86,6 @@ object LocaleHelper {
         if (isPersian) "${formatNumber(GameViewModel.EXTRA_MOVES_FOR_COINS,true)} حرکت اضافه با دیدن ویدیو یا پرداخت سکه "
         else "${GameViewModel.EXTRA_MOVES_COIN_COST} Altın harcayarak ${GameViewModel.EXTRA_MOVES_FOR_COINS} ek hamle almak ister misiniz?"
 
-    fun restartHourlyPrompt(isPersian: Boolean): String =
-        if (isPersian) "ریست رایگان ساعتی‌ات آماده‌ست! بعد از استفاده باید یک ساعت صبر کنی یا سکه بدی یا ویدیو ببینی."
-        else "Your hourly free restart is ready! After using it you'll need to wait 1 hour or use coins/a video."
-
-    fun restartNextFreeIn(time: String, isPersian: Boolean): String =
-        if (isPersian) "ریست رایگان بعدی: ${formatNumber(time, true)}" else "Next free restart: $time"
-
     fun giveUp(isPersian: Boolean): String =
         if (isPersian) "انصراف" else "Give Up"
 

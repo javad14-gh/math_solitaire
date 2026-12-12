@@ -123,7 +123,8 @@ object GameSettingsManager {
     private fun getVibrator(context: Context): Vibrator? {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                val vibratorManager =
+                    context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
                 vibratorManager?.defaultVibrator
             } else {
                 @Suppress("DEPRECATION")
@@ -149,7 +150,8 @@ object GameSettingsManager {
                 @Suppress("DEPRECATION")
                 vibrator.vibrate(45)
             }
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+        }
     }
 
     /**
@@ -167,7 +169,8 @@ object GameSettingsManager {
                 @Suppress("DEPRECATION")
                 vibrator.vibrate(65)
             }
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+        }
     }
 
     /**
@@ -187,7 +190,8 @@ object GameSettingsManager {
                 @Suppress("DEPRECATION")
                 vibrator.vibrate(longArrayOf(0, 50, 70, 70), -1)
             }
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+        }
     }
 
     // --- Audio Synthesis ---
@@ -212,7 +216,7 @@ object GameSettingsManager {
                     val decay = Math.exp(-progress * 4.5)
                     // Combine fundamental and overtone for full acoustic presence
                     val wave = 0.7 * Math.sin(2.0 * Math.PI * i * freq / sampleRate) +
-                               0.3 * Math.sin(2.0 * Math.PI * i * (freq * 1.6) / sampleRate)
+                            0.3 * Math.sin(2.0 * Math.PI * i * (freq * 1.6) / sampleRate)
                     sample[i] = wave * decay * 0.90
                 }
 
@@ -224,7 +228,8 @@ object GameSettingsManager {
                 }
 
                 playPcmBytes(generatedSnd, sampleRate, durationMs + 20)
-            } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -248,7 +253,8 @@ object GameSettingsManager {
                     } else {
                         1.0
                     }
-                    sample[i] = Math.sin(2.0 * Math.PI * i / (sampleRate / freq)) * fadePercent * 0.85
+                    sample[i] =
+                        Math.sin(2.0 * Math.PI * i / (sampleRate / freq)) * fadePercent * 0.85
                 }
 
                 var idx = 0
@@ -259,7 +265,8 @@ object GameSettingsManager {
                 }
 
                 playPcmBytes(generatedSnd, sampleRate, durationMs + 30)
-            } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -291,7 +298,8 @@ object GameSettingsManager {
                 }
 
                 playPcmBytes(generatedSnd, sampleRate, durationMs + 20)
-            } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -323,7 +331,8 @@ object GameSettingsManager {
         } finally {
             try {
                 track?.release()
-            } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -336,24 +345,5 @@ object GameSettingsManager {
 
     fun setSelectedTheme(context: Context, themeId: String) {
         getPrefs(context).edit().putString(KEY_SELECTED_THEME, themeId).apply()
-    }
-    private const val KEY_LAST_FREE_RESTART_TIME = "key_last_free_restart_time"
-    const val FREE_RESTART_INTERVAL_MS = 60L * 60L * 1000L
-
-    fun getFreeRestartRemainingMs(context: Context): Long {
-        val last = getPrefs(context).getLong(KEY_LAST_FREE_RESTART_TIME, 0L)
-        if (last == 0L) return 0L
-        val elapsed = System.currentTimeMillis() - last
-        if (elapsed < 0) {                       // clock moved back: restart the wait from now
-            markFreeRestartUsed(context)
-            return FREE_RESTART_INTERVAL_MS
-        }
-        return (FREE_RESTART_INTERVAL_MS - elapsed).coerceAtLeast(0L)
-    }
-
-    fun markFreeRestartUsed(context: Context) {
-        getPrefs(context).edit()
-            .putLong(KEY_LAST_FREE_RESTART_TIME, System.currentTimeMillis())
-            .apply()
     }
 }

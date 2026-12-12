@@ -458,22 +458,22 @@ fun StoreScreen(
                     badgeText = if (isPersian) "بهترین ارزش" else "EN İYİ FİYAT",
                 ) { onPurchaseSku(MyketBillingConfig.SKU_COINS_3000) }
 
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onRestorePurchases() }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.Center) {
-                    Text(
-                        text = if (isPersian) "🔄 بازیابی خریدهای قبلی" else "🔄 Satın Alımları Geri Yükle",
-                        color = DarkMain,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        fontFamily = nunitoFont
-                    )
-                }
+//                Spacer(modifier = Modifier.height(14.dp))
+//
+//                Box(
+//                    modifier = Modifier
+//                        .clip(RoundedCornerShape(12.dp))
+//                        .clickable { onRestorePurchases() }
+//                        .padding(horizontal = 16.dp, vertical = 8.dp),
+//                    contentAlignment = Alignment.Center) {
+//                    Text(
+//                        text = if (isPersian) "🔄 بازیابی خریدهای قبلی" else "🔄 Satın Alımları Geri Yükle",
+//                        color = DarkMain,
+//                        fontSize = 13.sp,
+//                        fontWeight = FontWeight.SemiBold,
+//                        fontFamily = nunitoFont
+//                    )
+//                }
 
                 Spacer(modifier = Modifier.height(16.dp))
             }
