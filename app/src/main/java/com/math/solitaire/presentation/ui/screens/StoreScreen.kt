@@ -52,6 +52,7 @@ import com.math.solitaire.presentation.ui.components.CoinCounter
 import com.math.solitaire.presentation.ui.theme.mainBg
 import com.math.solitaire.presentation.ui.components.TopBarIconButton
 import com.math.solitaire.presentation.ui.components.CandyButton
+import com.math.solitaire.presentation.ui.components.rememberFs
 import com.math.solitaire.presentation.ui.theme.DarkMain
 
 val inner = RoundedCornerShape(19.dp)
@@ -72,13 +73,13 @@ fun StoreScreen(
     val context = LocalContext.current
     val isPersian = remember(context) { LocaleHelper.isPersian(context) }
     val nunitoFont = rememberNunitoFont()
+    val fs = rememberFs()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                mainBg
-            )
+            .background(mainBg)
+            .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 6.dp),
     ) {
         Column(
             modifier = Modifier
@@ -469,7 +470,7 @@ fun StoreScreen(
 //                    Text(
 //                        text = if (isPersian) "🔄 بازیابی خریدهای قبلی" else "🔄 Satın Alımları Geri Yükle",
 //                        color = DarkMain,
-//                        fontSize = 13.sp,
+//                        fontSize = fs(13f),
 //                        fontWeight = FontWeight.SemiBold,
 //                        fontFamily = nunitoFont
 //                    )
@@ -518,6 +519,8 @@ private fun ComboPackCard(
 ) {
     val nunitoFont = rememberNunitoFont()
     val panelShape = RoundedCornerShape(16.dp)
+    val fs = rememberFs()
+
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier.padding(top = if (badge != null) 6.dp else 0.dp)
@@ -602,12 +605,10 @@ private fun ComboPackCard(
                         text = title,
                         textColor = lightColor,
                         outlineColor = packColor,
-                        //shadowColor = packColor.darker().copy(alpha = 0.6f),
                         shadowOffsetY = 1f,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Black,
                         outlineWidth = 7f,
-                        //fontFamily = nunitoFont,
                         textAlign = TextAlign.Center
                     )
 
@@ -654,7 +655,7 @@ private fun ComboPackCard(
                 Text(
                     text = badge,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = fs(13f),
                     fontWeight = FontWeight.Black,
                     fontFamily = nunitoFont,
                     textAlign = TextAlign.Center
@@ -674,6 +675,7 @@ private fun CoinPackRow(
 ) {
 
     val packColor = Color(0xFF0094E9)
+    val fs = rememberFs()
 
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -789,7 +791,7 @@ private fun CoinPackRow(
                 Text(
                     text = badgeText,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = fs(13f),
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center
                 )

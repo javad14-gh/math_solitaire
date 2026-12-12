@@ -48,9 +48,12 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import com.math.solitaire.data.billing.MyketBillingConfig
 import com.math.solitaire.data.dailyreward.DailyRewardManager
 import com.math.solitaire.data.dailyreward.DailyRewardState
@@ -65,10 +68,13 @@ import com.math.solitaire.presentation.util.LocaleHelper
 import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.util.GameSettingsManager
 import com.math.solitaire.presentation.ui.components.CoinCounter
+import com.math.solitaire.presentation.ui.components.GameDims
+import com.math.solitaire.presentation.ui.components.LocalGameDims
 import com.math.solitaire.presentation.ui.components.MenuRedBack
 import com.math.solitaire.presentation.ui.components.MenuRedBrush
 import com.math.solitaire.presentation.ui.components.SettingsDialog
 import com.math.solitaire.presentation.ui.components.TopBarIconButton
+import com.math.solitaire.presentation.ui.components.rememberFs
 
 
 @Suppress("UNUSED_PARAMETER")
@@ -92,6 +98,8 @@ fun MainMenuScreen(
     val nunitoFont = rememberNunitoFont()
     var isPlayClicked by remember { mutableStateOf(false) }
     var showStarterPackDialog by remember { mutableStateOf(false) }
+
+    val compact = LocalConfiguration.current.screenHeightDp < 680
 
     // Calculate last unsolved level dynamically
     val lastUnsolvedLevel = remember(completedLevels) {
@@ -155,229 +163,243 @@ fun MainMenuScreen(
         DailyRewardManager.getDailyRewardState(context)
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(mainBg)
             .padding(16.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            // Top Section: Top Bar HUD (Coins Left, Settings Right) + 7-Day Daily Reward Progress Bar Centered
+        val s = minOf(maxHeight / 740.dp, maxWidth / 380.dp, 1f).coerceAtLeast(0.6f)
+        val dims = GameDims(s)
+        val FSs = rememberFs()
+        CompositionLocalProvider(LocalGameDims provides GameDims(s)) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp, start = 8.dp, end = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CoinCounter(
-                            coins = coins,
-                            isPersian,
-                            onClick = {onOpenStore()}
-                        )
 
-                        // 2. Settings Menu Icon (Right) - 3D Button like Sound & Vibration (size 40dp, gear 34dp)
-                        TopBarIconButton(
-                            iconRes = R.drawable.setting,
-                            contentDescription = "Settings",
-                            onClick = {
-                                showSettingsMenu = true
-                                GameSettingsManager.playButtonClickSound(
-                                    context
-                                )
-                            }
-
-                        )
-
-
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(30.dp))
-
-                // Line 2: Centered 7-Day Daily Reward Progress Bar
-                DailyReward7DayProgressBar(
-                    state = dailyRewardState,
-                    isPersian = isPersian,
-                    hasUnclaimedReward = hasUnclaimedDailyReward,
-                    onClick = { onOpenDailyReward() }
-                )
-            }
-
-            // Central Game Branding
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.app_logo),
-                    contentDescription = "App Logo",
-                    modifier = Modifier
-                        .fillMaxWidth(0.8f)
-                        .aspectRatio(1f),
-                    contentScale = ContentScale.Fit
-                )
-            }
-
-            // 3D Juicy Play Button with Difficulty Ribbon Banner
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Box(
-                    contentAlignment = Alignment.TopCenter,
-                    modifier = Modifier.padding(top = 38.dp, bottom = 10.dp)
+                // Top Section: Top Bar HUD (Coins Left, Settings Right) + 7-Day Daily Reward Progress Bar Centered
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    val buttonShape = RoundedCornerShape(18.dp)
-                    val buttonOutline = when (difficulty) {
-                        "Hard" -> Color(0xFFBD4900)
-                        "VeryHard" -> MenuRedBack
-                        else -> Color(0xFF518F00)
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .widthIn(min = 200.dp)
-                            .fillMaxWidth(0.55f)
-                            .shadow(10.dp, outer)
-                            .background(buttonOutline)
-                            .candyGloss(24.dp, 5.dp)
-                            .padding(8.dp)
-                            .clip(inner)
-                            .background(
-                                when (difficulty) {
-                                    "Hard" -> Brush.verticalGradient(
-                                        listOf(
-                                            Color(0xFFFF914D),
-                                            Color(0xFFFF6505)
-                                        )
-                                    )
-
-                                    "VeryHard" -> MenuRedBrush
-
-                                    else -> Brush.verticalGradient(
-                                        listOf(
-                                            Color(0xFF95FF0A),
-                                            Color(0xFF61AA00)
-                                        )
-                                    )
-                                }
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 16.dp, start = 8.dp, end = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CoinCounter(
+                                coins = coins,
+                                isPersian,
+                                onClick = { onOpenStore() }
                             )
-                            .clickable(enabled = !isPlayClicked) {
-                                if (!isPlayClicked) {
-                                    isPlayClicked = true
+
+                            // 2. Settings Menu Icon (Right) - 3D Button like Sound & Vibration (size 40dp, gear 34dp)
+                            TopBarIconButton(
+                                iconRes = R.drawable.setting,
+                                contentDescription = "Settings",
+                                onClick = {
+                                    showSettingsMenu = true
                                     GameSettingsManager.playButtonClickSound(
                                         context
                                     )
-                                    onStartGameClicked(lastUnsolvedLevel)
                                 }
-                            }
-                            .padding(vertical = 5.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        OutlinedText(
-                            text = LocaleHelper.levelTitle(lastUnsolvedLevel, isPersian),
-                            textColor = Color.White,
-                            outlineColor = buttonOutline,
-                            outlineWidth = 8f,
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.2.sp,
-                            shadowColor = buttonOutline.copy(alpha = 0.6f),
-                            shadowOffsetY = 3f
-                        )
-                    }
 
-                    // Overlapping Difficulty Ribbon Banner (Shown ONLY for Zor and CokZor levels, enlarged size)
-                    if (difficulty == "Hard" || difficulty == "VeryHard") {
-                        val difficultyText = LocaleHelper.difficulty(difficulty, isPersian)
-                        val ribbonColor =
-                            if (difficulty == "VeryHard") Color(0xFFF00000) else Color(0xFFFF6505)
-
-                        Box(
-                            modifier = Modifier
-                                .offset(y = (-14).dp)
-                                .shadow(6.dp, RoundedCornerShape(10.dp))
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(ribbonColor)
-                                .border(1.5.dp, Color.White, RoundedCornerShape(10.dp))
-                                .padding(horizontal = 23.dp, vertical = 3.dp)
-                        ) {
-                            Text(
-                                text = difficultyText,
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = nunitoFont,
-                                letterSpacing = 0.5.sp
                             )
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(if (compact) 12.dp else 30.dp))
+
+                    // Line 2: Centered 7-Day Daily Reward Progress Bar
+                    DailyReward7DayProgressBar(
+                        state = dailyRewardState,
+                        isPersian = isPersian,
+                        hasUnclaimedReward = hasUnclaimedDailyReward,
+                        onClick = { onOpenDailyReward() }
+                    )
                 }
-            }
 
-            // Footer Section: Ad Banner and Policy Hooks
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
-            )
-            {
-                AdBannerPlaceholder(isAdFree = isAdFree)
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
+                // Central Game Branding
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = LocaleHelper.privacyPolicy(isPersian),
-                        color = DarkMain.copy(0.5f),
-                        fontSize = 11.sp,
-                        textDecoration = TextDecoration.Underline,
+                    Image(
+                        painter = painterResource(id = R.drawable.app_logo),
+                        contentDescription = "App Logo",
                         modifier = Modifier
-                            .clickable {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(context.getString(R.string.privacy_policy_url))
+                            .fillMaxWidth(0.8f)
+                            .fillMaxHeight(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+
+
+                // 3D Juicy Play Button with Difficulty Ribbon Banner
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Box(
+                        contentAlignment = Alignment.TopCenter,
+                        modifier = Modifier.padding(
+                            top = if (compact) 26.dp else 38.dp,
+                            bottom = 6.dp
+                        )
+                    ) {
+                        val buttonOutline = when (difficulty) {
+                            "Hard" -> Color(0xFFBD4900)
+                            "VeryHard" -> MenuRedBack
+                            else -> Color(0xFF518F00)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .widthIn(min = 200.dp)
+                                .fillMaxWidth(0.55f)
+                                .shadow(10.dp, outer)
+                                .background(buttonOutline)
+                                .candyGloss(24.dp, 5.dp)
+                                .padding(8.dp)
+                                .clip(inner)
+                                .background(
+                                    when (difficulty) {
+                                        "Hard" -> Brush.verticalGradient(
+                                            listOf(
+                                                Color(0xFFFF914D),
+                                                Color(0xFFFF6505)
+                                            )
+                                        )
+
+                                        "VeryHard" -> MenuRedBrush
+                                        else -> Brush.verticalGradient(
+                                            listOf(
+                                                Color(0xFF95FF0A),
+                                                Color(0xFF61AA00)
+                                            )
+                                        )
+                                    }
                                 )
-                                context.startActivity(intent)
-                            }
-                            .padding(8.dp)
-                    )
-                    Text(
-                        text = "•",
-                        color = DarkMain.copy(0.5f),
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                    Text(
-                        text = if (isPersian) "امنیت داده‌ها" else "Veri Güvenliği",
-                        color = DarkMain.copy(0.5f),
-                        fontSize = 11.sp,
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier
-                            .clickable {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(context.getString(R.string.data_safety_url))
+                                .clickable(enabled = !isPlayClicked) {
+                                    if (!isPlayClicked) {
+                                        isPlayClicked = true
+                                        GameSettingsManager.playButtonClickSound(
+                                            context
+                                        )
+                                        onStartGameClicked(lastUnsolvedLevel)
+                                    }
+                                }
+
+                                .padding(vertical = 5.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            OutlinedText(
+                                text = LocaleHelper.levelTitle(lastUnsolvedLevel, isPersian),
+                                textColor = Color.White,
+                                outlineColor = buttonOutline,
+                                outlineWidth = 8f,
+                                fontSize = 32.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.2.sp,
+                                shadowColor = buttonOutline.copy(alpha = 0.6f),
+                                shadowOffsetY = 3f
+                            )
+                        }
+
+                        // Overlapping Difficulty Ribbon Banner (Shown ONLY for Zor and CokZor levels, enlarged size)
+                        if (difficulty == "Hard" || difficulty == "VeryHard") {
+                            val difficultyText = LocaleHelper.difficulty(difficulty, isPersian)
+                            val ribbonColor =
+                                if (difficulty == "VeryHard") Color(0xFFF00000) else Color(
+                                    0xFFFF6505
                                 )
-                                context.startActivity(intent)
+
+                            Box(
+                                modifier = Modifier
+                                    .offset(y = (-14).dp)
+                                    .shadow(6.dp, RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(ribbonColor)
+                                    .border(1.5.dp, Color.White, RoundedCornerShape(10.dp))
+                                    .padding(horizontal = 23.dp, vertical = 5.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                OutlinedText(
+                                    text = LocaleHelper.levelTitle(lastUnsolvedLevel, isPersian),
+                                    textColor = Color.White,
+                                    outlineColor = buttonOutline,
+                                    outlineWidth = 8f,
+                                    fontSize = 32.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.2.sp,
+                                    shadowColor = buttonOutline.copy(alpha = 0.6f),
+                                    shadowOffsetY = 3f
+                                )
                             }
-                            .padding(8.dp)
-                    )
+                        }
+                    }
+                }
+
+
+                // Footer Section: Ad Banner and Policy Hooks
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                {
+                    AdBannerPlaceholder(isAdFree = isAdFree)
+
+                    Spacer(modifier = Modifier.height(if (compact) 4.dp else 12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = LocaleHelper.privacyPolicy(isPersian),
+                            color = DarkMain.copy(0.5f),
+                            fontSize = 11.sp,
+                            textDecoration = TextDecoration.Underline,
+                            modifier = Modifier
+                                .clickable {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse(context.getString(R.string.privacy_policy_url))
+                                    )
+                                    context.startActivity(intent)
+                                }
+                                .padding(8.dp)
+                        )
+                        Text(
+                            text = "•",
+                            color = DarkMain.copy(0.5f),
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                        Text(
+                            text = if (isPersian) "امنیت داده‌ها" else "Veri Güvenliği",
+                            color = DarkMain.copy(0.5f),
+                            fontSize = 11.sp,
+                            textDecoration = TextDecoration.Underline,
+                            modifier = Modifier
+                                .clickable {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse(context.getString(R.string.data_safety_url))
+                                    )
+                                    context.startActivity(intent)
+                                }
+                                .padding(8.dp)
+                        )
+                    }
                 }
             }
         }
@@ -404,7 +426,10 @@ fun MainMenuScreen(
                 onPrivacy = {
                     showSettingsMenu = false
                     context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.privacy_policy_url)))
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(context.getString(R.string.privacy_policy_url))
+                        )
                     )
                 }
             )
@@ -433,6 +458,7 @@ fun MainMenuScreen(
         }
     }
 }
+
 
 @Composable
 private fun DailyReward7DayProgressBar(
@@ -473,7 +499,7 @@ private fun DailyReward7DayProgressBar(
     // Outer Center Container
     Box(
         modifier = modifier
-            .scale(if(hasUnclaimedReward) pulseScale else 1f )
+            .scale(if (hasUnclaimedReward) pulseScale else 1f)
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .widthIn(max = 330.dp),

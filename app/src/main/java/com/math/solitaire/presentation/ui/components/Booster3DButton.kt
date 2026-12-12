@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,10 +74,12 @@ fun Booster3DButton(
     enabled: Boolean,
     fontFamily: FontFamily?,
     onClick: () -> Unit,
+    size : Dp,
     icon: @Composable () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val dims = LocalGameDims.current
 
     // انیمیشن فشردن دکمه
     val pressOffsetY by animateDpAsState(
@@ -98,30 +101,30 @@ fun Booster3DButton(
         Brush.verticalGradient(listOf(CategorySlotBg, CategorySlotContent))
     }
 
-    val shape = RoundedCornerShape(24.dp)
-    val innerShape = RoundedCornerShape(19.dp)
+    val shape = RoundedCornerShape(24.dp * dims.s)
+    val innerShape = RoundedCornerShape(19.dp * dims.s)
 
     // همیشه LTR تا بج دقیقاً پایین-راست بیفته
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+
         Box(contentAlignment = Alignment.BottomEnd) {
 
             // خود دکمه (همان ساختار SquareMenuButton)
             Box(
                 modifier = Modifier
                     .offset(y = pressOffsetY)
-                    .size(80.dp)
                     .shadow(shadowElevation, shape)
                     .clip(shape)
                     .background(frameColor)
-                    .candyGloss(corner = 24.dp, inset = 5.dp)
-                    .padding(8.dp)
+                    .candyGloss(corner = 24.dp * dims.s, inset = 5.dp * dims.s)
+                    .padding(8.dp * dims.s)
                     .clip(innerShape)
                     .background(faceBrush)
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null
                     ) { onClick() }
-                    .padding(2.dp),
+                    .padding(2.dp * dims.s),
                 contentAlignment = Alignment.Center
             ) {
                 Box(

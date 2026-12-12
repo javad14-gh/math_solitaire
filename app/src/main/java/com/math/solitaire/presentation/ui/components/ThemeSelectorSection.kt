@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.math.solitaire.presentation.ui.theme.DarkMain
@@ -51,6 +52,7 @@ fun ThemeSelectorSection(
 ) {
     val context = LocalContext.current
     val currentTheme = GameThemeManager.currentTheme
+    val fs = rememberFs()
 
     Box(
         modifier = modifier
@@ -143,7 +145,7 @@ fun ThemeSelectorSection(
                         Text(
                             text = if (isPersian) preset.titlePersian else preset.titleTurkish,
                             color = if (isSelected) com.math.solitaire.presentation.ui.theme.DarkMain else com.math.solitaire.presentation.ui.theme.DarkMain.copy(alpha = 0.7f),
-                            fontSize = 13.sp,
+                            fontSize = fs(13f),
                             fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
                             fontFamily = fontFamily,
                             textAlign = TextAlign.Center
@@ -154,3 +156,5 @@ fun ThemeSelectorSection(
         }
     }
 }
+
+

@@ -241,11 +241,11 @@ fun TutorialBubble(
             if (isPersian) "🃏  حرکتی نداری؟ روی دسته کارت بزن. حرکت‌ها محدودند، با دقت بچین!"
             else "🃏  No moves? Tap the deck. Moves are limited, so play carefully!"
         TutorialMessage.STACK_ON_SAME ->
-            if (isPersian) "🔄  کارت را روی کارتی در ستون دیگر که به همان عدد هدف می‌رسد بگذار تا کارت برگشته‌ی زیرش باز شود"
-            else "🔄  Place the card on a card in another column that reaches the same target, to reveal the face-down card below"
+            if (isPersian) "🔄  کارت را روی کارت هم دسته در ستون دیگر بگذار تا بتوانی پشت کارت زیری‌اش را ببینی"
+            else "🔄  Kartı başka sütundaki aynı kategorili kartın üstüne koy, altındaki kapalı kart açılsın"
         TutorialMessage.USE_EMPTY_COLUMN ->
-            if (isPersian) "📥  ستون خالی داری! کارت را روی آن بگذار تا کارت زیرش باز شود"
-            else "📥  You have an empty column! Put the card there to reveal the card beneath"
+            if (isPersian) "📥  ستون خالی داری! کارت را روی آن بگذار تا پشت کارت زیری‌اش را ببینی"
+            else "📥  Boş sütun var! Kartı oraya koy, altındaki kart açılsın"
         TutorialMessage.STOCK_TO_COLUMN ->
             if (isPersian) "🃏  کارتی که از دسته کشیدی را هم می‌شود روی ستونی گذاشت که به همان عدد هدف می‌رسد"
             else "🃏  A card drawn from the deck can also go on a column with the same target"
@@ -256,6 +256,7 @@ fun TutorialBubble(
             if (isPersian) "👏  آفرین!" else "👏  Well done!"
     }
     val skipText = if (isPersian) "رد کردن" else "Atla"
+    val fs = rememberFs()
 
     Box(
         modifier = Modifier
@@ -284,7 +285,7 @@ fun TutorialBubble(
         ) {
             Text(
                 text = text,
-                fontSize = 15.sp,
+                fontSize = fs(15f),
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 fontFamily = fontFamily,
@@ -292,16 +293,6 @@ fun TutorialBubble(
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
-//            Text(
-//                text = skipText,
-//                fontSize = 12.sp,
-//                color = Color.White,
-//                fontFamily = fontFamily,
-//                modifier = Modifier
-//                    .clip(RoundedCornerShape(8.dp))
-//                    .clickable { onSkip() }
-//                    .padding(horizontal = 6.dp, vertical = 4.dp)
-//            )
         }
     }
 }
@@ -425,10 +416,11 @@ fun TutorialSpotlightOverlay(
                 }
             }
             // Instruction bubble: drawn above the dim layer, in the empty area below the columns
+            val dims = LocalGameDims.current
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 190.dp)   // پایین‌تر از ستون‌ها؛ در صورت نیاز تنظیم کن
+                    .padding(bottom = 120.dp * dims.s)   // پایین‌تر از ستون‌ها؛ در صورت نیاز تنظیم کن
                     .padding(horizontal = 8.dp)
             ) {
                 TutorialBubble(

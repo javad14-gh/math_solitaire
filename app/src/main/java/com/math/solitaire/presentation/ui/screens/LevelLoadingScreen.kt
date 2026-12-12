@@ -95,6 +95,7 @@ fun LevelLoadingScreen(
         if (isPersian) "کــارت‌چیــن" else "Math Solitaire"
     }
 
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -142,6 +143,7 @@ fun LevelLoadingScreen(
                     letterSpacing = 1.sp
                 )
             }
+
 
 
             Spacer(modifier = Modifier.height(45.dp))

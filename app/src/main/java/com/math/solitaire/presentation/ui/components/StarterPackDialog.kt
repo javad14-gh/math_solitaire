@@ -1,5 +1,6 @@
 package com.math.solitaire.presentation.ui.components
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -38,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,6 +59,7 @@ private const val STARTER_FAKE_OLD_PRICE_TOMANS = 330_000
 private const val STARTER_TRY_PRICE = "₺99.99"
 private const val STARTER_TRY_OLD_PRICE = "₺330"
 
+@SuppressLint("SuspiciousIndentation")
 @Composable
 fun StarterPackDialog(
     onDismiss: () -> Unit,
@@ -79,6 +82,7 @@ fun StarterPackDialog(
         if (isPersian) toman(STARTER_FAKE_OLD_PRICE_TOMANS) else STARTER_TRY_OLD_PRICE
 
     val pulse = rememberInfiniteTransition(label = "starterPulse")
+    val fs = rememberFs()
     val buttonScale by pulse.animateFloat(
         initialValue = 1f,
         targetValue = 1.035f,
@@ -120,7 +124,7 @@ fun StarterPackDialog(
                         } تخفیف ویژه (فقط یک‌بار)"
                     else "%$STARTER_DISCOUNT_PERCENT ÖZEL İNDİRİM (TEK SEFERLİK)",
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = fs(13f),
                     fontWeight = FontWeight.Black,
                     fontFamily = font
                 )
@@ -129,10 +133,10 @@ fun StarterPackDialog(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = if (isPersian) "با این بسته مراحل را راحت‌تر پشت سر بگذار!"
+                text = if (isPersian) "با خریداری این بسته، می‌توانید مراحل را راحت‌تر پشت سر بگذارید"
                 else "Bu paketle seviyeleri çok daha kolay tamamlayın!",
                 color = DarkMain,
-                fontSize = 15.sp,
+                fontSize = fs(15f),
                 fontWeight = FontWeight.Bold,
                 fontFamily = font,
                 textAlign = TextAlign.Center,
@@ -171,7 +175,7 @@ fun StarterPackDialog(
             Text(
                 text = (if (isPersian) "ارزش واقعی: " else "Değeri: ") + oldPriceText,
                 color = DarkMain.copy(alpha = 0.7f),
-                fontSize = 13.sp,
+                fontSize = fs(13f),
                 fontWeight = FontWeight.Bold,
                 textDecoration = TextDecoration.LineThrough,
                 fontFamily = font
@@ -226,6 +230,7 @@ private fun StarterItemRow(
 ) {
     val font = rememberNunitoFont()
     val shape = RoundedCornerShape(12.dp)
+    val fs = rememberFs()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -248,7 +253,7 @@ private fun StarterItemRow(
         Text(
             text = title,
             color = DarkMain,
-            fontSize = 14.sp,
+            fontSize = fs(14f),
             fontWeight = FontWeight.Bold,
             fontFamily = font,
             modifier = Modifier.weight(1f)
@@ -264,12 +269,28 @@ private fun StarterItemRow(
                 Text(
                     badge,
                     color = Color.White,
-                    fontSize = 11.sp,
+                    fontSize = fs(11f),
                     fontWeight = FontWeight.Black,
-                    fontFamily = font
+                    fontFamily = font,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
     }
 
+}
+
+@Preview(
+    showBackground = true,
+    backgroundColor = 0xFF303030,
+    widthDp = 400,
+    heightDp = 800
+)
+@Composable
+private fun StarterPackDialogPreview() {
+    StarterPackDialog(
+        onDismiss = {},
+        onBuy = {}
+    )
 }

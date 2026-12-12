@@ -1,6 +1,7 @@
 package com.math.solitaire.presentation.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -20,15 +21,11 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import com.math.solitaire.domain.ExpressionEvaluator
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -60,11 +58,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import com.math.solitaire.R
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
 import com.math.solitaire.data.model.SolitaireCard
 import com.math.solitaire.presentation.ui.theme.CardBackBg
 import com.math.solitaire.presentation.ui.theme.CardCategoryBorder
@@ -109,6 +108,7 @@ fun WordCard(
     val context = LocalContext.current
     val isPersian = remember(context) { LocaleHelper.isPersian(context) }
     val nunitoFont = rememberNunitoFont()
+    val fs = rememberFs()
     
     // Wrap callbacks and value arguments in rememberUpdatedState to prevent capturing stale values
     val currentInteractionEnabled by rememberUpdatedState(isInteractionEnabled)
@@ -350,7 +350,7 @@ fun WordCard(
     ) {
         Box(
             modifier = Modifier
-                .size(width = 85.dp, height = 110.dp)
+                .size(width = LocalGameDims.current.cardW, height = LocalGameDims.current.cardH)
                 .clip(RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center
         ) {
@@ -366,25 +366,8 @@ fun WordCard(
                 }
 
                 val hasSpace = card.text.contains(" ")
-                val longestSubword = if (hasSpace) {
-                    card.text.split(" ").maxOfOrNull { it.length } ?: card.text.length
-                } else {
-                    card.text.length
-                }
 
-                val dynamicFontSize = when {
-                    longestSubword >= 12 -> 11.sp
-                    longestSubword >= 10 -> 12.5.sp
-                    longestSubword >= 8 -> 14.sp
-                    longestSubword >= 6 -> 15.5.sp
-                    longestSubword <= 4 -> 22.sp
-                    else -> 18.sp
-                }
-                val dynamicLetterSpacing = when {
-                    longestSubword >= 11 -> (-0.5).sp
-                    longestSubword >= 9 -> (-0.2).sp
-                    else -> 0.sp
-                }
+
                 val maxLinesCount = if (hasSpace) 2 else 1
 
                 if (card.isCategory) {
@@ -406,13 +389,13 @@ fun WordCard(
                                 .padding(start = 6.dp, top = 22.dp, end = 6.dp, bottom = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
+                            FitText(
                                 text = card.text,
                                 color = CardCategoryText,
-                                fontFamily = nunitoFont,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
+                                maxFont = fs(17f),
+                                minFont = fs(8f),
+                                maxLines = maxLinesCount,
+                                fontFamily = nunitoFont
                             )
                         }
                     }
@@ -450,7 +433,7 @@ fun WordCard(
                                 text = if (isPersian) "🃏 جوکر" else "🃏 JOKER",
                                 color = Color(0xFF6B21A8),
                                 fontFamily = nunitoFont,
-                                fontSize = 11.5.sp,
+                                fontSize = fs(11.5f),
                                 fontWeight = FontWeight.W800,
                                 modifier = Modifier.padding(bottom = 2.dp)
                             )
@@ -458,9 +441,7 @@ fun WordCard(
                                 text = if (isPersian) "هر عدد" else "ANY NUMBER",
                                 color = Color(0xFF991B1B),
                                 fontFamily = nunitoFont,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.W800,
-                                textAlign = TextAlign.Center
+                                fontSize = fs(12.5f),
                             )
                         } else if (twoTermTokens != null) {
                             val op1 = twoTermTokens[0]
@@ -627,16 +608,13 @@ fun WordCard(
                                 }
                             }
                         } else {
-                            Text(
+                            FitText(
                                 text = card.text,
                                 color = CardFaceText,
-                                fontFamily = nunitoFont,
-                                fontSize = dynamicFontSize,
-                                fontWeight = FontWeight.W800,
+                                maxFont = fs(17f),
+                                minFont = fs(8f),
                                 maxLines = maxLinesCount,
-                                letterSpacing = dynamicLetterSpacing,
-                                textAlign = TextAlign.Center,
-                                lineHeight = (dynamicFontSize.value * 1.15f).sp
+                                fontFamily = nunitoFont
                             )
                             if (resultValue != null) {
                                 Box(
@@ -731,3 +709,21 @@ fun WordCard(
 //        )
 //    }
 //}
+@Composable
+fun FitText(
+    text: String, color: Color, maxFont: TextUnit, minFont: TextUnit,
+    maxLines: Int, fontFamily: FontFamily, modifier: Modifier = Modifier
+) {
+    var size by remember(text, maxFont) { mutableStateOf(maxFont) }
+    var ready by remember(text, maxFont) { mutableStateOf(false) }
+    Text(
+        text = text, color = color, fontSize = size, fontFamily = fontFamily,
+        fontWeight = FontWeight.W800, textAlign = TextAlign.Center,
+        maxLines = maxLines, softWrap = maxLines > 1, lineHeight = size * 1.15f,
+        modifier = modifier.drawWithContent { if (ready) drawContent() },
+        onTextLayout = { r ->
+            if ((r.didOverflowWidth || r.hasVisualOverflow) && size > minFont) size *= 0.92f
+            else ready = true
+        }
+    )
+}

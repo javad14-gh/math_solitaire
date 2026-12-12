@@ -48,13 +48,15 @@ fun BoosterUnlockDialog(
 
     val context = LocalContext.current
 
+    val fs = rememberFs()
+
     val title = when (tutorialType) {
         TutorialType.UNDO_UNLOCK ->
-            if (isPersian) "قابلیت بازگشت باز شد!" else "Undo Unlocked!"
+            if (isPersian) "قابلیت بازگشت حرکت باز شد" else "Geri Al Açıldı!"
         TutorialType.HINT_UNLOCK ->
-            if (isPersian) "راهنما باز شد!" else "Hint Unlocked!"
+            if (isPersian) "استفاده از راهنما باز شد" else "İpucu Açıldı!"
         else ->
-            if (isPersian) "کارت جوکر باز شد!" else "Joker Unlocked!"
+            if (isPersian) "کارت جوکر باز شد" else "Joker Açıldı!"
     }
     val description = when (tutorialType) {
         TutorialType.UNDO_UNLOCK ->
@@ -85,7 +87,7 @@ fun BoosterUnlockDialog(
     PopupFrame(
         title = title,
         onDismiss = onDismiss,
-        titleSize = if (isPersian) 24.sp else 22.sp
+        titleSize = if (isPersian) fs(22f) else 22.sp
     ) {
         Box(
             modifier = Modifier
@@ -104,7 +106,7 @@ fun BoosterUnlockDialog(
         Text(
             text = description,
             color = DarkMain,
-            fontSize = 15.sp,
+            fontSize = fs(15f),
             fontWeight = FontWeight.Bold,
             fontFamily = fontFamily,
             textAlign = TextAlign.Center,
@@ -133,10 +135,11 @@ fun BoosterUnlockDialog(
                 textColor = Color.White,
                 outlineColor = DarkMain,
                 outlineWidth = 6f,
-                fontSize = 18.sp,
+                fontSize = fs(16f),
                 fontWeight = FontWeight.Black,
                 shadowColor = DarkMain.copy(alpha = 0.6f),
-                shadowOffsetY = 3f
+                shadowOffsetY = 3f,
+
             )
 
         }
@@ -145,8 +148,8 @@ fun BoosterUnlockDialog(
 @Preview(
     showBackground = true,
     backgroundColor = 0xFF303030,
-    widthDp = 400,
-    heightDp = 800
+    widthDp = 360,
+    heightDp = 640
 )
 @Composable
 private fun BoosterUnlockDialogPreview() {
