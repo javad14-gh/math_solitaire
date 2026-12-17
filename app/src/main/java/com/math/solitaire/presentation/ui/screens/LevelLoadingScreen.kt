@@ -95,6 +95,7 @@ fun LevelLoadingScreen(
         if (isPersian) "کــارت‌چیــن" else "Math Solitaire"
     }
 
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -135,13 +136,14 @@ fun LevelLoadingScreen(
                 OutlinedText(
                     text = "پازل ریاضی",
                     textColor = Color.White,
-                    outlineColor = Color(0xFF734A2A),
+                    outlineColor = DarkMain,
                     outlineWidth = 15f,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 1.sp
                 )
             }
+
 
 
             Spacer(modifier = Modifier.height(45.dp))

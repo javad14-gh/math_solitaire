@@ -3,7 +3,6 @@ package com.math.solitaire.presentation.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -11,15 +10,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+
 
 import com.math.solitaire.presentation.util.rememberAppFont
 
@@ -42,9 +41,18 @@ fun OutlinedText(
     letterSpacing: TextUnit = TextUnit.Unspecified,
     shadowColor: Color = Color.Black.copy(alpha = 0.5f),
     shadowOffsetY: Float = 4f,
-    textDirection: TextDirection = TextDirection.ContentOrRtl
+    textDirection: TextDirection = TextDirection.ContentOrRtl,
 ) {
     val nunitoFont = rememberNunitoFont()
+    val fs = rememberFs()
+    val scaledFontSize = if (fontSize.isSp) {
+        fs(fontSize.value)
+    } else {
+        fontSize
+    }
+    val density = LocalDensity.current
+    val s = LocalGameDims.current.s
+    val k = density.density / 2f * s
 
     Box(
         modifier = modifier,
@@ -54,22 +62,21 @@ fun OutlinedText(
         Text(
             text = text,
             color = outlineColor,
-            fontSize = fontSize,
+            fontSize = scaledFontSize,
             fontWeight = fontWeight,
             fontFamily = nunitoFont,
             textAlign = textAlign,
             lineHeight = lineHeight,
             letterSpacing = letterSpacing,
             style = TextStyle(
-                drawStyle = Stroke(
-                    width = outlineWidth,
-                    join = StrokeJoin.Round
-                ),
-                shadow = Shadow(
-                    color = shadowColor,
-                    offset = Offset(0f, shadowOffsetY),
-                    blurRadius = 6f
-                ),
+                drawStyle = Stroke(width = outlineWidth * k, join = StrokeJoin.Round),
+                shadow =
+                    Shadow(
+                        color = shadowColor,
+                        offset = Offset(0f, shadowOffsetY * k),
+                        blurRadius = 6f * k
+                    ),
+
                 textDirection = textDirection
             )
         )
@@ -77,7 +84,7 @@ fun OutlinedText(
         Text(
             text = text,
             color = textColor,
-            fontSize = fontSize,
+            fontSize = scaledFontSize,
             fontWeight = fontWeight,
             fontFamily = nunitoFont,
             textAlign = textAlign,

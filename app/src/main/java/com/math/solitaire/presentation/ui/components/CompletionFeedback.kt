@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.math.solitaire.presentation.ui.theme.DarkMain
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -163,7 +164,7 @@ fun CompletionSticker(
             OutlinedText(
                 text = pick.second,
                 textColor = Color.White,
-                outlineColor = Color(0xFF78350F),
+                outlineColor = DarkMain,
                 outlineWidth = 8f,
                 fontSize = if (isCombo) 20.sp else 16.sp,
                 fontWeight = FontWeight.Black,

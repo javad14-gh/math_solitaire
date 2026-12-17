@@ -88,6 +88,8 @@ fun CategoryDropZone(
     var comboTrigger by remember { mutableIntStateOf(0) }
     var lastCategoryId by remember { mutableStateOf(slot.activeCategory?.id) }
 
+    val fs = rememberFs()
+
 // 1) New matched word(s) -> pulse + sparkles (+ combo when 2 or more arrive at once)
     LaunchedEffect(matchedWords.size) {
         val added = matchedWords.size - lastCount
@@ -150,10 +152,10 @@ fun CategoryDropZone(
             cardScale.snapTo(1f)
         }
     }
-
+    val dims = LocalGameDims.current
     Box(
         modifier = modifier
-            .size(width = 85.dp, height = 110.dp) // Playing card vertical proportions
+            .size(width = dims.cardW, height = dims.cardH) // Playing card vertical proportions
             .scale(scaleFactor * slotPulse.value)
             .onGloballyPositioned { coordinates ->
                 onBoundsPositioned(slot, coordinates.boundsInRoot())
@@ -227,10 +229,7 @@ fun CategoryDropZone(
                 Text(
                     text = if (isPersian) "هدف" else "Target",
                     color = CategorySlotContent,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.W800,
-                    fontFamily = nunitoFont,
-                    textAlign = TextAlign.Center
+                    fontSize = if (isPersian) fs(10f) else fs(9f),
                 )
             }
         }
@@ -267,17 +266,17 @@ fun CategoryDropZone(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(28.dp)
+                            .height(28.dp * dims.s)
                             .background(CategoryActiveBannerBg),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        FitText(
                             text = activeCategory.name,
                             color = CardFaceText,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Black,
+                            maxFont = fs(18f),
+                            minFont = fs(9f),
+                            maxLines = 1,
                             fontFamily = nunitoFont,
-                            textAlign = TextAlign.Center
                         )
                     }
 
@@ -292,7 +291,7 @@ fun CategoryDropZone(
                         Text(
                             text = "${LocaleHelper.formatNumber(matchedWords.size, isPersian)}/${LocaleHelper.formatNumber(totalWords, isPersian)}",
                             color = CardFaceText.copy(alpha = 0.75f),
-                            fontSize = 9.sp,
+                            fontSize = fs(9f),
                             fontWeight = FontWeight.W800,
                             fontFamily = nunitoFont,
                             modifier = Modifier.align(Alignment.TopEnd)
@@ -315,27 +314,13 @@ fun CategoryDropZone(
                         ) {
                             val lastWord = matchedWords.lastOrNull()
                             if (lastWord != null) {
-                                val length = lastWord.wordText.length
-                                val dropZoneFontSize = when {
-                                    length >= 12 -> 8.5.sp
-                                    length >= 10 -> 9.5.sp
-                                    length >= 8 -> 10.5.sp
-                                    else -> 12.sp
-                                }
-                                val dropZoneLetterSpacing = when {
-                                    length >= 10 -> (-0.5).sp
-                                    else -> 0.sp
-                                }
-                                Text(
+                                FitText(
                                     text = lastWord.wordText,
                                     color = CardFaceText,
-                                    fontSize = dropZoneFontSize,
-                                    fontWeight = FontWeight.W800,
-                                    fontFamily = nunitoFont,
+                                    maxFont = fs(12f),
+                                    minFont = fs(7f),
                                     maxLines = 1,
-                                    softWrap = false,
-                                    letterSpacing = dropZoneLetterSpacing,
-                                    textAlign = TextAlign.Center
+                                    fontFamily = nunitoFont
                                 )
                             } else {
                                 Image(

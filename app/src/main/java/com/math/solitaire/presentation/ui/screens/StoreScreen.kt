@@ -52,6 +52,8 @@ import com.math.solitaire.presentation.ui.components.CoinCounter
 import com.math.solitaire.presentation.ui.theme.mainBg
 import com.math.solitaire.presentation.ui.components.TopBarIconButton
 import com.math.solitaire.presentation.ui.components.CandyButton
+import com.math.solitaire.presentation.ui.components.LocalGameDims
+import com.math.solitaire.presentation.ui.components.rememberFs
 import com.math.solitaire.presentation.ui.theme.DarkMain
 
 val inner = RoundedCornerShape(19.dp)
@@ -72,18 +74,19 @@ fun StoreScreen(
     val context = LocalContext.current
     val isPersian = remember(context) { LocaleHelper.isPersian(context) }
     val nunitoFont = rememberNunitoFont()
+    val fs = rememberFs()
+    val k = LocalGameDims.current.s
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                mainBg
-            )
+            .background(mainBg)
+            .padding(start = 16.dp * k, end = 16.dp * k, top = 18.dp * k, bottom = 6.dp * k),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 12.dp),
+                .padding(bottom = 12.dp * k),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // ==========================================
@@ -93,7 +96,7 @@ fun StoreScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp, start = 8.dp, end = 8.dp),
+                        .padding(top = 16.dp * k, start = 8.dp * k, end = 8.dp * k),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -103,7 +106,7 @@ fun StoreScreen(
                         isPersian,
                     )
 
-                    // 2. Settings Menu Icon (Right) - 3D Button like Sound & Vibration (size 40dp, gear 34dp)
+                    // 2. Settings Menu Icon (Right) - 3D Button like Sound & Vibration (size 4.dp * k, gear 3.dp * k)
                     TopBarIconButton(
                         iconRes = R.drawable.cancel, contentDescription = "Cancel", onClose
                     )
@@ -111,7 +114,7 @@ fun StoreScreen(
             }
 
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(14.dp * k))
 
             // ==========================================
             // 2. SCROLLABLE BANNERS LIST
@@ -120,9 +123,9 @@ fun StoreScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 16.dp * k)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp * k),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
@@ -133,11 +136,11 @@ fun StoreScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .shadow(10.dp, outer)
+                            .shadow(10.dp * k, outer)
                             .clip(outer)
                             .background(Color(0xFF6B1FAD))
-                            .candyGloss(corner = 24.dp, inset = 8.dp)
-                            .padding(12.dp)
+                            .candyGloss(corner = 24.dp * k, inset = 8.dp * k)
+                            .padding(12.dp * k)
                             .clip(inner)
                             .background(
                                 Brush.verticalGradient(
@@ -152,9 +155,9 @@ fun StoreScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .padding(vertical = 6.dp)
+                                    .padding(start = 8.dp * k, top = 8.dp * k, bottom = 8.dp * k, end = 4.dp * k)
+                                    .clip(RoundedCornerShape(16.dp * k))
+                                    .padding(vertical = 6.dp * k)
                             ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
@@ -165,22 +168,22 @@ fun StoreScreen(
                                         painter = painterResource(id = R.drawable.no_ads),
                                         contentDescription = "No Ads",
                                         modifier = Modifier
-                                            .size(72.dp)
-                                            .padding(4.dp)
+                                            .size(72.dp * k)
+                                            .padding(4.dp * k)
                                     )
                                 }
                             }
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(vertical = 12.dp)
+                                    .padding(vertical = 12.dp * k)
                             ) {
                                 OutlinedText(
                                     text = LocaleHelper.removeAdsTitle(isPersian),
                                     textColor = Color(0xFFb67de8),
                                     outlineColor = Color(0xFF6B1FAD),
                                     shadowOffsetY = 1f,
-                                    fontSize = 17.sp,
+                                    fontSize = fs(17f),
                                     fontWeight = FontWeight.Black,
                                     outlineWidth = 7f,
                                     textAlign = TextAlign.Center
@@ -190,19 +193,19 @@ fun StoreScreen(
                             Column(
                                 modifier = Modifier
                                     .weight(1.1f)
-                                    .padding(vertical = 12.dp),
+                                    .padding(vertical = 12.dp * k),
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 CandyButton(
                                     onClick = { onPurchaseSku(MyketBillingConfig.SKU_REMOVE_ADS) },
                                     modifier = Modifier
-                                        .widthIn(max = 280.dp)
+                                        .widthIn(max = 280.dp * k)
                                         .fillMaxWidth(0.82f)
-                                        .heightIn(min = 50.dp),
-                                    corner = 14.dp,
-                                    frame = 4.dp,
-                                    elevation = 6.dp,
+                                        .heightIn(min = 50.dp * k),
+                                    corner = 14.dp * k,
+                                    frame = 4.dp * k,
+                                    elevation = 6.dp * k,
                                     face = Brush.verticalGradient(
                                         listOf(
                                             Color(0xFFb67de8), Color(0xFF8C33DB)
@@ -215,7 +218,7 @@ fun StoreScreen(
                                         textColor = Color.White,
                                         outlineColor = Color(0xFF9440DD).darker(),
                                         outlineWidth = 6f,
-                                        fontSize = 15.sp,
+                                        fontSize = fs(15f),
                                         shadowColor = Color(0xFF9440DD).darker().copy(0.6f),
                                         fontWeight = FontWeight.Black,
                                     )
@@ -337,11 +340,11 @@ fun StoreScreen(
 
                 Box(
                     modifier = Modifier
-                        .shadow(10.dp, outer)
+                        .shadow(10.dp * k, outer)
                         .clip(outer)
                         .background(freeCoinPackColor)
-                        .candyGloss(corner = 24.dp, inset = 8.dp)   // گلاس روی قاب، پشت پنل
-                        .padding(12.dp)                                // قاب کلفت‌تر تا گلاس دیده بشه
+                        .candyGloss(corner = 24.dp * k, inset = 8.dp * k)   // گلاس روی قاب، پشت پنل
+                        .padding(12.dp * k)                                // قاب کلفت‌تر تا گلاس دیده بشه
                         .clip(inner)
                         .background(
                             Brush.verticalGradient(
@@ -352,15 +355,15 @@ fun StoreScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth(),
-                            //.defaultMinSize(minHeight = 140.dp),
+                            //.defaultMinSize(minHeight = 140.dp * k),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
                                 .weight(2.1f)
-                                .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .padding(vertical = 6.dp)
+                                .padding(start = 8.dp * k, top = 8.dp * k, bottom = 8.dp * k, end = 4.dp * k)
+                                .clip(RoundedCornerShape(16.dp * k))
+                                .padding(vertical = 6.dp * k)
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
@@ -369,21 +372,21 @@ fun StoreScreen(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(4.dp)
+                                    modifier = Modifier.padding(4.dp * k)
                                 ) {
                                     Image(
                                         painter = painterResource(id = R.drawable.coins),
                                         contentDescription = "Coins Stack",
-                                        modifier = Modifier.size(72.dp)
+                                        modifier = Modifier.size(72.dp * k)
                                     )
-                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Spacer(modifier = Modifier.width(10.dp * k))
                                     Column {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             OutlinedText(
                                                 text = if (isPersian) "۵۰" else "50",
                                                 textColor = Color(0xFFFF1616),
                                                 outlineColor = freeCoinPackColor,
-                                                fontSize = 24.sp,
+                                                fontSize = fs(24f),
                                                 fontWeight = FontWeight.Black,
                                             )
                                         }
@@ -394,19 +397,19 @@ fun StoreScreen(
                         Column(
                             modifier = Modifier
                                 .weight(1.1f)
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = 4.dp * k),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             CandyButton(
                                 onClick = { onWatchAdForCoins() },
                                 modifier = Modifier
-                                    .widthIn(max = 280.dp)
+                                    .widthIn(max = 280.dp * k)
                                     .fillMaxWidth(0.82f)
-                                    .heightIn(min = 50.dp),
-                                corner = 14.dp,
-                                frame = 4.dp,
-                                elevation = 6.dp,
+                                    .heightIn(min = 50.dp * k),
+                                corner = 14.dp * k,
+                                frame = 4.dp * k,
+                                elevation = 6.dp * k,
                                 face = Brush.verticalGradient(
                                     listOf(Color(0xFFFF1616), Color(0xFFC80000))
                                 ),
@@ -416,15 +419,15 @@ fun StoreScreen(
                                     Image(
                                         painter = painterResource(id = R.drawable.play),
                                         contentDescription = "Watch Ad",
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(20.dp * k)
                                     )
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Spacer(modifier = Modifier.width(6.dp * k))
                                     OutlinedText(
                                         text = if (isPersian) "رایگان" else "Bedava",
                                         textColor = Color.White,
                                         outlineColor = freeCoinPackColor.darker(0.5f),
                                         outlineWidth = 6f,
-                                        fontSize = 15.sp,
+                                        fontSize = fs(15f),
                                         shadowColor = freeCoinPackColor.copy(alpha = 0.6f),
                                         shadowOffsetY = 3f
                                     )
@@ -469,13 +472,13 @@ fun StoreScreen(
 //                    Text(
 //                        text = if (isPersian) "🔄 بازیابی خریدهای قبلی" else "🔄 Satın Alımları Geri Yükle",
 //                        color = DarkMain,
-//                        fontSize = 13.sp,
+//                        fontSize = fs(13f),
 //                        fontWeight = FontWeight.SemiBold,
 //                        fontFamily = nunitoFont
 //                    )
 //                }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp * k))
             }
         }
     }
@@ -518,17 +521,21 @@ private fun ComboPackCard(
 ) {
     val nunitoFont = rememberNunitoFont()
     val panelShape = RoundedCornerShape(16.dp)
+    val fs = rememberFs()
+    val k = LocalGameDims.current.s
+
+
     Box(
         contentAlignment = Alignment.TopCenter,
-        modifier = Modifier.padding(top = if (badge != null) 6.dp else 0.dp)
+        modifier = Modifier.padding(top = if (badge != null) 6.dp * k else 0.dp * k)
     ) {
         Box(
             modifier = Modifier
-                .shadow(10.dp, outer)
+                .shadow(10.dp * k, outer)
                 .clip(outer)
                 .background(packColor)
-                .candyGloss(corner = 24.dp, inset = 8.dp)   // گلاس روی قاب، پشت پنل
-                .padding(12.dp)                                // قاب کلفت‌تر تا گلاس دیده بشه
+                .candyGloss(corner = 24.dp * k, inset = 8.dp * k)   // گلاس روی قاب، پشت پنل
+                .padding(12.dp * k)                                // قاب کلفت‌تر تا گلاس دیده بشه
                 .clip(inner)
                 .background(
                     Brush.verticalGradient(
@@ -539,16 +546,16 @@ private fun ComboPackCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = 140.dp),
+                    .defaultMinSize(minHeight = 140.dp * k),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // LEFT 2/3 PORTION: 2 Lines of Items Spaced Evenly
                 Box(
                     modifier = Modifier
                         .weight(2.1f)
-                        .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)
+                        .padding(start = 8.dp * k, top = 8.dp * k, bottom = 8.dp * k, end = 4.dp * k)
                         .clip(panelShape)
-                        .padding(vertical = 6.dp)
+                        .padding(vertical = 6.dp * k)
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -571,7 +578,7 @@ private fun ComboPackCard(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(8.dp * k))
 
                         // Items Line 2 (Spaced Evenly across full width)
                         Row(
@@ -594,7 +601,7 @@ private fun ComboPackCard(
                 Column(
                     modifier = Modifier
                         .weight(1.1f)
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 4.dp * k),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -602,25 +609,23 @@ private fun ComboPackCard(
                         text = title,
                         textColor = lightColor,
                         outlineColor = packColor,
-                        //shadowColor = packColor.darker().copy(alpha = 0.6f),
                         shadowOffsetY = 1f,
-                        fontSize = 17.sp,
+                        fontSize = fs(17f),
                         fontWeight = FontWeight.Black,
                         outlineWidth = 7f,
-                        //fontFamily = nunitoFont,
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(12.dp * k))
                     CandyButton(
                         onClick = onBuy,
                         modifier = Modifier
-                            .widthIn(max = 280.dp)
+                            .widthIn(max = 280.dp * k)
                             .fillMaxWidth(0.82f)
-                            .heightIn(min = 50.dp),
-                        corner = 14.dp,
-                        frame = 4.dp,
-                        elevation = 6.dp,
+                            .heightIn(min = 50.dp * k),
+                        corner = 14.dp * k,
+                        frame = 4.dp * k,
+                        elevation = 6.dp * k,
                         face = btnFace,
                         back = packColor,
                     ) {
@@ -629,7 +634,7 @@ private fun ComboPackCard(
                             textColor = Color.White,
                             outlineColor = packColor.darker(0.5f),
                             outlineWidth = 6f,
-                            fontSize = 15.sp,
+                            fontSize = fs(15f),
                             shadowColor = packColor.copy(alpha = 0.6f),
                             shadowOffsetY = 3f
                         )
@@ -642,19 +647,19 @@ private fun ComboPackCard(
         if (badge != null) {
             Box(
                 modifier = Modifier
-                    .offset(y = (-8).dp)
-                    .shadow(6.dp, RoundedCornerShape(10.dp))
-                    .clip(RoundedCornerShape(10.dp))
+                    .offset(y = (-8).dp * k)
+                    .shadow(6.dp * k, RoundedCornerShape(10.dp * k))
+                    .clip(RoundedCornerShape(10.dp * k))
                     .background(badgeColor)
-                    .border(1.5.dp, Color.White, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .border(1.5.dp * k, Color.White, RoundedCornerShape(10.dp * k))
+                    .padding(horizontal = 12.dp * k, vertical = 4.dp * k)
                     .fillMaxWidth(0.2f),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = badge,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = fs(13f),
                     fontWeight = FontWeight.Black,
                     fontFamily = nunitoFont,
                     textAlign = TextAlign.Center
@@ -669,24 +674,27 @@ private fun CoinPackRow(
     amountText: String,
     priceText: String,
     badgeText: String? = null,
-    badgeColor: Color = Color(0xFFC80000),
+    badgeColor: Color = com.math.solitaire.presentation.ui.theme.badgeColor,
     onBuy: () -> Unit,
 ) {
 
     val packColor = Color(0xFF0094E9)
+    val fs = rememberFs()
+    val k = LocalGameDims.current.s
+
 
     Box(
         contentAlignment = Alignment.TopCenter,
-        modifier = Modifier.padding(top = if (badgeText != null) 6.dp else 0.dp)
+        modifier = Modifier.padding(top = if (badgeText != null) 6.dp * k else 0.dp * k)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(10.dp, outer)
+                .shadow(10.dp * k, outer)
                 .clip(outer)
                 .background(packColor)
-                .candyGloss(corner = 24.dp, inset = 8.dp)   // گلاس روی قاب، پشت پنل
-                .padding(11.dp)
+                .candyGloss(corner = 24.dp * k, inset = 8.dp * k)   // گلاس روی قاب، پشت پنل
+                .padding(11.dp * k)
                 .clip(inner)
                 .background(
                     Brush.verticalGradient(
@@ -702,9 +710,9 @@ private fun CoinPackRow(
                 Box(
                     modifier = Modifier
                         .weight(2.1f)
-                        .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .padding(vertical = 6.dp)
+                        .padding(start = 8.dp * k, top = 8.dp * k, bottom = 8.dp * k, end = 4.dp * k)
+                        .clip(RoundedCornerShape(16.dp * k))
+                        .padding(vertical = 6.dp * k)
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -713,21 +721,21 @@ private fun CoinPackRow(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(4.dp)
+                            modifier = Modifier.padding(4.dp * k)
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.coins),
                                 contentDescription = "Coins Stack",
-                                modifier = Modifier.size(72.dp)
+                                modifier = Modifier.size(72.dp * k)
                             )
-                            Spacer(modifier = Modifier.width(10.dp))
+                            Spacer(modifier = Modifier.width(10.dp * k))
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     OutlinedText(
                                         text = amountText,
                                         textColor = Color(0xFF99DAFF),
                                         outlineColor = packColor,
-                                        fontSize = 24.sp,
+                                        fontSize = fs(24f),
                                         fontWeight = FontWeight.Black,
                                     )
                                 }
@@ -740,19 +748,19 @@ private fun CoinPackRow(
                 Column(
                     modifier = Modifier
                         .weight(1.1f)
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 4.dp * k),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     CandyButton(
                         onClick = onBuy,
                         modifier = Modifier
-                            .widthIn(max = 280.dp)
+                            .widthIn(max = 280.dp * k)
                             .fillMaxWidth(0.82f)
-                            .heightIn(min = 50.dp),
-                        corner = 14.dp,
-                        frame = 4.dp,
-                        elevation = 6.dp,
+                            .heightIn(min = 50.dp * k),
+                        corner = 14.dp * k,
+                        frame = 4.dp * k,
+                        elevation = 6.dp * k,
                         face = Brush.verticalGradient(
                             listOf(Color(0xFF99DAFF), Color(0xFF42BAFF))
                         ),
@@ -764,7 +772,7 @@ private fun CoinPackRow(
                             textColor = Color.White,
                             outlineColor = packColor,
                             outlineWidth = 6f,
-                            fontSize = 15.sp,
+                            fontSize = fs(15f),
                             fontWeight = FontWeight.Black,
                         )
                     }
@@ -777,19 +785,19 @@ private fun CoinPackRow(
         if (badgeText != null) {
             Box(
                 modifier = Modifier
-                    .offset(y = (-8).dp)
-                    .shadow(6.dp, RoundedCornerShape(10.dp))
-                    .clip(RoundedCornerShape(10.dp))
+                    .offset(y = (-8).dp * k)
+                    .shadow(6.dp * k, RoundedCornerShape(10.dp * k))
+                    .clip(RoundedCornerShape(10.dp * k))
                     .background(badgeColor)
-                    .border(1.5.dp, Color.White, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .border(1.5.dp * k, Color.White, RoundedCornerShape(10.dp * k))
+                    .padding(horizontal = 12.dp * k, vertical = 4.dp * k)
                     .fillMaxWidth(0.2f),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = badgeText,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = fs(13f),
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center
                 )

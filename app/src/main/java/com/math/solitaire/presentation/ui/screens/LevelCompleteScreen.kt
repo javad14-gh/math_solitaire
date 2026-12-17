@@ -74,6 +74,7 @@ import com.math.solitaire.presentation.ui.components.candyGloss
 import com.math.solitaire.presentation.ui.components.specularGlint
 import com.math.solitaire.presentation.ui.components.rememberNunitoFont
 import com.math.solitaire.presentation.ui.theme.DarkBg
+import com.math.solitaire.presentation.ui.theme.badgeColor
 import com.math.solitaire.presentation.ui.theme.mainBg
 import com.math.solitaire.presentation.util.GameSettingsManager
 import com.math.solitaire.presentation.util.LocaleHelper
@@ -634,15 +635,7 @@ fun LevelCompleteScreen(
                             )
                             .shadow(8.dp, CircleShape)
                             .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        Color(0xFFFF3366),
-                                        Color(0xFFE11D48),
-                                        Color(0xFFBE123C)
-                                    )
-                                )
-                            )
+                            .background(badgeColor)
                             .border(2.dp, Color.White, CircleShape)
                             .padding(8.dp),
                         contentAlignment = Alignment.Center

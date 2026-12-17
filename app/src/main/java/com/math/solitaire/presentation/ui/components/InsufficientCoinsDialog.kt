@@ -38,7 +38,7 @@ fun InsufficientCoinsDialog(
     ) {
         Text(
                 text = if (isPersian)
-                    "برای $forText، $costText سکه نیاز هست اما $coinsText سکه دارید.\u200F"
+                    "$coinsText سکه دارید، برای $forText $costText سکه نیاز است. "
                 else
                     "$forText için $costText Altın gerekiyor, şu an $coinsText Altının var.",
             color = DarkMain,
@@ -50,7 +50,7 @@ fun InsufficientCoinsDialog(
         )
         Spacer(modifier = Modifier.height(18.dp))
         MenuWideButton(
-            text = if (isPersian) "ویدیوی جایزه‌ای" else "Video İzle",
+            text = if (isPersian) "۵۰ سکه رایگان" else "Video İzle",
             isPersian = isPersian,
             onClick = {
                 GameSettingsManager.playButtonClickSound(context)
@@ -60,7 +60,7 @@ fun InsufficientCoinsDialog(
         )
         Spacer(modifier = Modifier.height(12.dp))
         MenuWideButton(
-            text = LocaleHelper.storeTitle(isPersian),
+            text = if (isPersian) "خرید سکه" else "",
             isPersian = isPersian,
             onClick = {
                 GameSettingsManager.playButtonClickSound(context)

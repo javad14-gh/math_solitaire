@@ -4,8 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.animation.Crossfade
@@ -47,10 +45,20 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import com.math.solitaire.presentation.ui.theme.DarkMain
 import com.math.solitaire.presentation.ui.components.UpdateDialog
 import com.math.solitaire.presentation.ui.components.InsufficientCoinsDialog
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.math.solitaire.presentation.ui.components.GameDims
+import com.math.solitaire.presentation.ui.components.InsufficientCoinsDialog
+import com.math.solitaire.presentation.ui.components.LocalGameDims
+import com.math.solitaire.presentation.ui.components.UpdateDialog
 import com.math.solitaire.presentation.viewmodel.CoinPurpose
 import android.Manifest
 import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.math.solitaire.notifications.ReminderScheduler
 
 class MainActivity : ComponentActivity() {
@@ -78,13 +86,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+
         viewModel.initPreferences(this)
         viewModel.initDatabase(this)
         viewModel.checkForUpdate(this)
         com.math.solitaire.presentation.ui.theme.GameThemeManager.init(this)
         InAppBillingManager.getInstance().initialize(this) { ownedSkus ->
-            if (ownedSkus.contains(MyketBillingConfig.SKU_REMOVE_ADS) || ownedSkus.contains(MyketBillingConfig.SKU_STARTER_PACK)) {
+            if (ownedSkus.contains(MyketBillingConfig.SKU_REMOVE_ADS) || ownedSkus.contains(
+                    MyketBillingConfig.SKU_STARTER_PACK
+                )
+            ) {
                 viewModel.restorePurchases(this)
             }
         }
@@ -97,7 +108,11 @@ class MainActivity : ComponentActivity() {
             )
         )
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            val d = LocalDensity.current
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Ltr,
+                LocalDensity provides Density(d.density, fontScale = d.fontScale.coerceAtMost(1.0f))
+            ) {
                 MathSolitaireTheme {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
@@ -115,38 +130,35 @@ class MainActivity : ComponentActivity() {
                         SideEffect {
                             window.statusBarColor = barColor.toArgb()
                             window.navigationBarColor = barColor.toArgb()
-                            val controller = WindowCompat.getInsetsController(window, window.decorView)
+                            val controller =
+                                WindowCompat.getInsetsController(window, window.decorView)
                             controller.isAppearanceLightStatusBars = !darkBackground
                             controller.isAppearanceLightNavigationBars = !darkBackground
                         }
-                        Box(
+                        BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(barColor)                       // رنگ پشت نوار‌ها
-                                .windowInsetsPadding(WindowInsets.systemBars)
+                                .navigationBarsPadding()
                         ) {
-                            Crossfade(
-                                targetState = state.screenState,
-                                animationSpec = tween(
-                                    durationMillis = 420,
-                                    easing = FastOutSlowInEasing
-                                ),
-                                label = "screenCrossfade"
-                            ) { currentScreenState ->
-                                when (currentScreenState) {
-                                    is ScreenState.Splash -> {
-                                        SplashScreen(onSplashFinished = { viewModel.onSplashFinished() })
-                                    }
+                            val s =
+                                minOf(maxHeight / 740.dp, maxWidth / 380.dp, 1f).coerceAtLeast(0.6f)
+                            CompositionLocalProvider(LocalGameDims provides GameDims(s)) {
+                                Crossfade(
+                                    targetState = state.screenState,
+                                    animationSpec = tween(
+                                        durationMillis = 420,
+                                        easing = FastOutSlowInEasing
+                                    ),
+                                    label = "screenCrossfade"
+                                ) { currentScreenState ->
+                                    when (currentScreenState) {
+                                        is ScreenState.Splash -> {
+                                            SplashScreen(onSplashFinished = { viewModel.onSplashFinished() })
+                                        }
 
-                                    is ScreenState.InitialLoading -> {
-                                        LevelLoadingScreen(levelNumber = 0)
-                                    }
-
-                                    is ScreenState.Loading -> {
-                                        LevelLoadingScreen(
-                                            levelNumber = state.levelNumber
-                                        )
-                                    }
+                                        is ScreenState.InitialLoading -> {
+                                            LevelLoadingScreen(levelNumber = 0)
+                                        }
 
                                     is ScreenState.MainMenu -> {
                                         MainMenuScreen(
@@ -195,179 +207,237 @@ class MainActivity : ComponentActivity() {
                                             }
                                         )
                                     }
+                                        is ScreenState.Loading -> {
+                                            LevelLoadingScreen(
+                                                levelNumber = state.levelNumber
+                                            )
+                                        }
 
-                                    is ScreenState.Gameplay -> {
-                                        state.levelData?.let { level ->
-                                            GameScreen(
-                                                levelData = level,
-                                                foundationSlots = state.foundationSlots,
-                                                tableauPiles = state.tableauPiles,
-                                                stockPile = state.stockPile,
-                                                wastePile = state.wastePile,
-                                                totalWordsToMatch = state.totalWordsToMatch,
-                                                selectedCardId = state.selectedCardId,
-                                                shakingCardId = state.shakingCardId,
-                                                score = state.score,
+
+                                        is ScreenState.Gameplay -> {
+                                            state.levelData?.let { level ->
+                                                GameScreen(
+                                                    levelData = level,
+                                                    foundationSlots = state.foundationSlots,
+                                                    tableauPiles = state.tableauPiles,
+                                                    stockPile = state.stockPile,
+                                                    wastePile = state.wastePile,
+                                                    totalWordsToMatch = state.totalWordsToMatch,
+                                                    selectedCardId = state.selectedCardId,
+                                                    shakingCardId = state.shakingCardId,
+                                                    score = state.score,
+                                                    coins = state.coins,
+                                                    completedLevels = state.completedLevels,
+                                                    movesRemaining = state.movesRemaining,
+                                                    errors = state.errorsInLevel,
+                                                    hintedCardId = state.hintedCardId,
+                                                    hintedTargetId = state.hintedTargetId,
+                                                    showOutofMovesDialog = state.showOutofMovesDialog,
+                                                    completedCategoryName = state.completedCategoryName,
+                                                    isLevelWon = state.isLevelWon,
+                                                    shatteringJokerId = state.shatteringJokerId,
+                                                    isAdFree = state.isAdFree,
+                                                    isUndoUnlocked = state.isUndoUnlocked,
+                                                    isHintUnlocked = state.isHintUnlocked,
+                                                    isJokerUnlocked = state.isJokerUnlocked,
+                                                    hasFreeUndo = state.hasFreeUndo,
+                                                    hasFreeHint = state.hasFreeHint,
+                                                    hasFreeJoker = state.hasFreeJoker,
+                                                    freeUndoCount = state.freeUndoCount,
+                                                    freeHintCount = state.freeHintCount,
+                                                    freeJokerCount = state.freeJokerCount,
+                                                    activeTutorial = state.activeTutorial,
+                                                    shouldAnimateDeal = state.shouldAnimateDeal,
+                                                    onDismissTutorial = {
+                                                        viewModel.dismissTutorial(
+                                                            this@MainActivity
+                                                        )
+                                                    },
+                                                    onDismissCategoryCelebration = { viewModel.dismissCategoryCelebration() },
+                                                    onOpenStore = { viewModel.toggleStoreDialog(true) },
+                                                    onCardSelected = { cardId ->
+                                                        viewModel.selectCard(
+                                                            cardId
+                                                        )
+                                                    },
+                                                    onWatchAdForMoves = {
+                                                        viewModel.watchAdForExtraMoves(
+                                                            this@MainActivity
+                                                        )
+                                                    },
+                                                    onCardDropped = { cards, slot ->
+                                                        viewModel.attemptPlaceCards(
+                                                            cards,
+                                                            slot,
+                                                            this@MainActivity
+                                                        )
+                                                    },
+                                                    onCardStacked = { cards, colIdx ->
+                                                        viewModel.attemptStackCards(
+                                                            cards,
+                                                            colIdx,
+                                                            this@MainActivity
+                                                        )
+                                                    },
+                                                    onDrawFromStock = { viewModel.drawFromStock(this@MainActivity) },
+                                                    onRestartLevel = {
+                                                        viewModel.requestRestartLevel(
+                                                            this@MainActivity
+                                                        )
+                                                    },
+                                                    onBackToMenu = { viewModel.returnToMainMenu(this@MainActivity) },
+                                                    onAcceptDefeat = { viewModel.acceptDefeat(this@MainActivity) },
+                                                    onShowMessage = { msg, type ->
+                                                        viewModel.showUserMessage(
+                                                            msg,
+                                                            type
+                                                        )
+                                                    },
+                                                    onShowHint = {
+                                                        viewModel.showHint(this@MainActivity) { msg ->
+                                                            viewModel.showUserMessage(
+                                                                msg,
+                                                                MessageType.INFO
+                                                            )
+                                                        }
+                                                    },
+                                                    onUndoLastMove = {
+                                                        viewModel.undoLastMove(this@MainActivity) { msg ->
+                                                            viewModel.showUserMessage(
+                                                                msg,
+                                                                MessageType.WARNING
+                                                            )
+                                                        }
+                                                    },
+                                                    onUseJoker = {
+                                                        viewModel.useJoker(this@MainActivity) { msg ->
+                                                            viewModel.showUserMessage(
+                                                                msg,
+                                                                MessageType.WARNING
+                                                            )
+                                                        }
+                                                    },
+                                                    onBuyExtraMoves = {
+                                                        viewModel.purchaseExtraMoves(this@MainActivity)
+                                                    },
+                                                    onClaimThemeReward = { amount ->
+                                                        viewModel.claimThemeReward(
+                                                            this@MainActivity,
+                                                            amount
+                                                        )
+                                                    }
+
+                                                )
+                                            } ?: LevelLoadingScreen(
+                                                levelNumber = state.levelNumber
+                                            )
+                                        }
+
+                                        is ScreenState.LevelComplete -> {
+                                            LevelCompleteScreen(
+                                                levelNumber = state.levelNumber,
+                                                bonusCoins = state.levelCompletedBonus,
+                                                isRewardDoubled = state.isLevelRewardDoubled,
+                                                onDoubleRewardClicked = {
+                                                    viewModel.doubleLevelRewardWithAd(
+                                                        this@MainActivity
+                                                    )
+                                                },
+                                                onNormalRewardClicked = {
+                                                    viewModel.returnToMainMenu(
+                                                        this@MainActivity
+                                                    )
+                                                },
+                                                onMainMenuClicked = {
+                                                    viewModel.returnToMainMenu(
+                                                        this@MainActivity
+                                                    )
+                                                },
+                                                isAdFree = state.isAdFree
+                                            )
+                                        }
+
+                                        is ScreenState.Store -> {
+                                            StoreScreen(
                                                 coins = state.coins,
-                                                completedLevels = state.completedLevels,
-                                                movesRemaining = state.movesRemaining,
-                                                errors = state.errorsInLevel,
-                                                hintedCardId = state.hintedCardId,
-                                                hintedTargetId = state.hintedTargetId,
-                                                showOutofMovesDialog = state.showOutofMovesDialog,
-                                                completedCategoryName = state.completedCategoryName,
-                                                isLevelWon = state.isLevelWon,
-                                                shatteringJokerId = state.shatteringJokerId,
                                                 isAdFree = state.isAdFree,
-                                                isUndoUnlocked = state.isUndoUnlocked,
-                                                isHintUnlocked = state.isHintUnlocked,
-                                                isJokerUnlocked = state.isJokerUnlocked,
-                                                hasFreeUndo = state.hasFreeUndo,
-                                                hasFreeHint = state.hasFreeHint,
-                                                hasFreeJoker = state.hasFreeJoker,
-                                                freeUndoCount = state.freeUndoCount,
-                                                freeHintCount = state.freeHintCount,
-                                                freeJokerCount = state.freeJokerCount,
-                                                activeTutorial = state.activeTutorial,
-                                                shouldAnimateDeal = state.shouldAnimateDeal,
-                                                onDismissTutorial = { viewModel.dismissTutorial(this@MainActivity) },
-                                                onDismissCategoryCelebration = { viewModel.dismissCategoryCelebration() },
-                                                onOpenStore = { viewModel.toggleStoreDialog(true) },
-                                                onCardSelected = { cardId ->
-                                                    viewModel.selectCard(
-                                                        cardId
-                                                    )
-                                                },
-                                                onWatchAdForMoves = {
-                                                    viewModel.watchAdForExtraMoves(
+                                                isStarterPackPurchased = state.isStarterPackPurchased,
+                                                onClose = { viewModel.closeStore() },
+                                                onWatchAdForCoins = {
+                                                    viewModel.watchRewardedAdForCoins(
                                                         this@MainActivity
                                                     )
                                                 },
-                                                onCardDropped = { cards, slot ->
-                                                    viewModel.attemptPlaceCards(
-                                                        cards,
-                                                        slot,
-                                                        this@MainActivity
-                                                    )
-                                                },
-                                                onCardStacked = { cards, colIdx ->
-                                                    viewModel.attemptStackCards(
-                                                        cards,
-                                                        colIdx,
-                                                        this@MainActivity
-                                                    )
-                                                },
-                                                onDrawFromStock = { viewModel.drawFromStock(this@MainActivity) },
-                                                onRestartLevel = {
-                                                    viewModel.requestRestartLevel(
-                                                        this@MainActivity
-                                                    )
-                                                },
-                                                onBackToMenu = { viewModel.returnToMainMenu(this@MainActivity) },
-                                                onAcceptDefeat = {viewModel.acceptDefeat(this@MainActivity)},
-                                                onShowMessage = { msg, type ->
-                                                    viewModel.showUserMessage(
-                                                        msg,
-                                                        type
-                                                    )
-                                                },
-                                                onShowHint = {
-                                                    viewModel.showHint(this@MainActivity) { msg ->
-                                                        viewModel.showUserMessage(
-                                                            msg,
-                                                            MessageType.INFO
-                                                        )
-                                                    }
-                                                },
-                                                onUndoLastMove = {
-                                                    viewModel.undoLastMove(this@MainActivity) { msg ->
-                                                        viewModel.showUserMessage(
-                                                            msg,
-                                                            MessageType.WARNING
-                                                        )
-                                                    }
-                                                },
-                                                onUseJoker = {
-                                                    viewModel.useJoker(this@MainActivity) { msg ->
-                                                        viewModel.showUserMessage(
-                                                            msg,
-                                                            MessageType.WARNING
-                                                        )
-                                                    }
-                                                },
-                                                onBuyExtraMoves = {
-                                                    viewModel.purchaseExtraMoves(this@MainActivity)
-                                                },
-                                                onClaimThemeReward = { amount ->
-                                                    viewModel.claimThemeReward(
+                                                onPurchaseSku = { sku ->
+                                                    viewModel.purchaseProduct(
                                                         this@MainActivity,
-                                                        amount
+                                                        sku
+                                                    )
+                                                },
+                                                onRestorePurchases = {
+                                                    viewModel.restorePurchases(
+                                                        this@MainActivity
                                                     )
                                                 }
-
                                             )
-                                        } ?: LevelLoadingScreen(
-                                            levelNumber = state.levelNumber
-                                        )
-                                    }
-
-                                    is ScreenState.LevelComplete -> {
-                                        LevelCompleteScreen(
-                                            levelNumber = state.levelNumber,
-                                            bonusCoins = state.levelCompletedBonus,
-                                            isRewardDoubled = state.isLevelRewardDoubled,
-                                            onDoubleRewardClicked = {
-                                                viewModel.doubleLevelRewardWithAd(
-                                                    this@MainActivity
-                                                )
-                                            },
-                                            onNormalRewardClicked = {
-                                                viewModel.returnToMainMenu(
-                                                    this@MainActivity
-                                                )
-                                            },
-                                            onMainMenuClicked = { viewModel.returnToMainMenu(this@MainActivity) },
-                                            isAdFree = state.isAdFree
-                                        )
-                                    }
-
-                                    is ScreenState.Store -> {
-                                        StoreScreen(
-                                            coins = state.coins,
-                                            isAdFree = state.isAdFree,
-                                            isStarterPackPurchased = state.isStarterPackPurchased,
-                                            onClose = { viewModel.closeStore() },
-                                            onWatchAdForCoins = {
-                                                viewModel.watchRewardedAdForCoins(
-                                                    this@MainActivity
-                                                )
-                                            },
-                                            onPurchaseSku = { sku ->
-                                                viewModel.purchaseProduct(
-                                                    this@MainActivity,
-                                                    sku
-                                                )
-                                            },
-                                            onRestorePurchases = { viewModel.restorePurchases(this@MainActivity) }
-                                        )
+                                        }
                                     }
                                 }
-                            }
 
 
-                            if (state.showRestartDialog) {
-                                RestartLevelDialog(
-                                    coins = state.coins,
-                                    cost = 15,
-                                    isFirstFree = state.restartCountInLevel == 0,
-                                    onFreeRestart = { viewModel.confirmFreeRestart(this@MainActivity) },
-                                    onRestartWithCoins = {
-                                        viewModel.confirmRestartWithCoins(this@MainActivity) { msg ->
-                                            viewModel.showUserMessage(msg, MessageType.WARNING)
-                                        }
-                                    },
-                                    onRestartWithAd = { viewModel.confirmRestartWithAd(this@MainActivity) },
-                                    onDismiss = { viewModel.dismissRestartDialog() }
+                                if (state.showRestartDialog) {
+                                    RestartLevelDialog(
+                                        coins = state.coins,
+                                        cost = 15,
+                                        isFirstFree = state.restartCountInLevel == 0,
+                                        onFreeRestart = { viewModel.confirmFreeRestart(this@MainActivity) },
+                                        onRestartWithCoins = {
+                                            viewModel.confirmRestartWithCoins(this@MainActivity) { msg ->
+                                                viewModel.showUserMessage(msg, MessageType.WARNING)
+                                            }
+                                        },
+                                        onRestartWithAd = { viewModel.confirmRestartWithAd(this@MainActivity) },
+                                        onDismiss = { viewModel.dismissRestartDialog() }
+                                    )
+                                }
+                                if (state.showUpdateDialog && state.screenState is ScreenState.MainMenu) {
+                                    UpdateDialog(
+                                        isPersian = LocaleHelper.isPersian(this@MainActivity),
+                                        onUpdate = { viewModel.startUpdate(this@MainActivity) },
+                                        onDismiss = { viewModel.dismissUpdateDialog() }
+                                    )
+                                }
+                                state.coinShortage?.let { purpose ->
+                                    val isPersian = LocaleHelper.isPersian(this@MainActivity)
+                                    val forText = when (purpose) {
+                                        CoinPurpose.JOKER -> if (isPersian) "استفاده از کارت جوکر" else "Joker kullanmak"
+                                        CoinPurpose.UNDO -> if (isPersian) "استفاده از بازگشت حرکت" else "Geri almak"
+                                        CoinPurpose.HINT -> if (isPersian) "استفاده از راهنما" else "İpucu kullanmak"
+                                        CoinPurpose.RESTART -> if (isPersian) "شروع مجدد" else "Yeniden başlatmak"
+                                        CoinPurpose.EXTRA_MOVES -> if (isPersian) "دریافت حرکت اضافه" else "Ek hamle almak"
+                                    }
+
+                                    InsufficientCoinsDialog(
+                                        forText = forText,
+                                        cost = purpose.cost,
+                                        coins = state.coins,
+                                        isPersian = isPersian,
+                                        onWatchAd = {
+                                            viewModel.dismissCoinShortage()
+                                            viewModel.watchRewardedAdForCoins(this@MainActivity)
+                                        },
+                                        onOpenStore = {
+                                            viewModel.dismissCoinShortage()
+                                            viewModel.openStore()
+                                        },
+                                        onDismiss = { viewModel.dismissCoinShortage() }
+                                    )
+                                }
+
+                                // Global in-game toast banner with unified fonts & smooth animations
+                                InGameToastBanner(
+                                    message = state.activeMessage,
+                                    onDismiss = { viewModel.dismissUserMessage() }
                                 )
                             }
                             if (state.showUpdateDialog && state.screenState is ScreenState.MainMenu) {
@@ -409,6 +479,7 @@ class MainActivity : ComponentActivity() {
                                 message = state.activeMessage,
                                 onDismiss = { viewModel.dismissUserMessage() }
                             )
+
                         }
                     }
                 }
