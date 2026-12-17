@@ -113,12 +113,19 @@ object OperationPlan {
                 }
             }
             ExprType.SUB -> {
-                val maxOffset = when (difficulty) {
+                val baseOffset = when (difficulty) {
                     "Easy" -> minOf(6, target)
                     "Medium" -> minOf(20, target * 2)
                     "Hard" -> minOf(40, target * 2)
                     else -> minOf(60, target * 3)
                 }
+                val maxMinuend = when {
+                    level <= 10 -> 50
+                    level <= 20 -> 70
+                    level <= 50 -> 120
+                    else -> 200
+                }
+                val maxOffset = minOf(baseOffset, maxMinuend - target).coerceAtLeast(1)
                 for (b in 1..maxOffset) list.add("${target + b} − $b")
             }
             ExprType.MUL -> for (a in 2..12) {
