@@ -281,10 +281,14 @@ class GameViewModel : ViewModel() {
         val baseMoves = allWords.size + generated.targetCategories.size + generated.initialStock.size
         val bufferRatio = 0.20
         val bufferMoves = maxOf(2, (baseMoves * bufferRatio).toInt())
+        val extraStockPass = when (generated.difficulty) {
+            "Zor", "CokZor" -> generated.initialStock.size + 1   // یک دور کامل مخزن + یک recycle
+            else -> 0
+        }
         val calculatedMoves = when (levelNum) {
             1 -> 25
             2 -> 40
-            else -> baseMoves + bufferMoves
+            else -> baseMoves + bufferMoves + extraStockPass
         }
 
         val prefs = context.getSharedPreferences("math_solitaire_prefs", Context.MODE_PRIVATE)
