@@ -54,6 +54,7 @@ fun RestartLevelDialog(
     val isPersian = remember(context) { LocaleHelper.isPersian(context) }
     val appFont = rememberAppFont()
 
+    val fs = rememberFs()
 
     PopupFrame(
         title = LocaleHelper.restartDialogTitle(isPersian),
@@ -64,7 +65,7 @@ fun RestartLevelDialog(
             text = if (isFirstFree) LocaleHelper.restartFreePrompt(isPersian)
             else LocaleHelper.restartDialogPrompt(isPersian),
             color = DarkMain,
-            fontSize = 15.sp,
+            fontSize = fs(15f),
             fontWeight = FontWeight.Bold,
             fontFamily = appFont,
             textAlign = TextAlign.Center,
